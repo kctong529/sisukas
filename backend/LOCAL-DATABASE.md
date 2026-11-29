@@ -16,11 +16,11 @@ The local database listens only on `127.0.0.1:55432`, database `sisukas_local`,
 user `sisukas_local_user`, password `local_dev_only`. These development-only
 credentials are intentionally different from the legacy PostgreSQL 16 service.
 
-To run the backend against the same database, set the following values in
+Copy `backend/.env.example` to `backend/.env` if needed (`make setup` copies it only when absent). To run the backend against the same database, use the following values in
 `backend/.env` (do **not** commit the file):
 
 ```dotenv
-DATABASE_URL=postgresql://sisukas_local_user:local_dev_only@127.0.0.1:55432/sisukas_local
+DATABASE_URL=postgresql://sisukas_local_user:local_dev_only@127.0.0.1:55432/sisukas_local?sslmode=disable
 DB_HOST=127.0.0.1
 DB_PORT=55432
 DB_NAME=sisukas_local
@@ -28,7 +28,7 @@ DB_USER=sisukas_local_user
 DB_PASSWORD=local_dev_only
 ```
 
-`DATABASE_URL` takes precedence in the backend. The local migration command
+`DATABASE_URL` takes precedence in the backend. `sslmode=disable` is appropriate only for this local Docker container; do not use it for Supabase. If `backend/.env` already exists, update it manually because setup does not overwrite existing files. The local migration command
 **does not use** `.env` or an inherited `DATABASE_URL`; it checks the actual
 Compose container's PostgreSQL system identifier before running Drizzle.
 
