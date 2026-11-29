@@ -1,53 +1,35 @@
-# #197: migration baseline investigation (offline preflight)
+# Database migrations and #197 recovery
 
-**Status: investigation tool, not a finished migration or baseline-adoption mechanism.**
+**Start with [the backend database guide](../../DATABASE.md).** Most contributors should not run anything in this folder directly.
 
-The November 29, 2026 investigation found:
+## Permanent interfaces
 
-- Test and Production have the same public schema except that Test has the `account_provider_identity_unique` index (standalone `0006`), while Production does not.
-- Test has no `drizzle.__drizzle_migrations` table; Production has one `0000` record.
-- Local journal/snapshots describe generated `0000_daffy_salo` and `0001_illegal_the_fallen`, but neither original generated SQL file is available.
-- Custom scripts `backend/drizzle/sql/0001..0006` are **not** represented by the incomplete generated journal.
+| Purpose | Command (from `backend/`) |
+| --- | --- |
+| Validate migration code and ensure schema generation is a no-op | `npm run db:check` |
+| Generate a reviewed schema change | `npm run db:generate` |
+| Apply canonical migrations to explicitly disposable local PostgreSQL only | `npm run db:migrate` (requires special disposable env; see database guide) |
+| Run disposable integration smoke checks | `npm run db:test:docker` |
 
-## Run the offline schema preflight
+The schema (`src/db/schema.ts`) and canonical migrations (`drizzle/migrations/`) are the normal contributor-facing files. `db:push` and `db:studio` are disabled. Normal scripts **cannot** migrate shared Test or Production databases.
 
-From the application repository root, against previously collected **schema-only** dumps:
+## One-time #197 recovery (not normal development)
 
-```sh
-python3 backend/scripts/migration_recovery/compare_baseline.py \
-  --test "$HOME/sisukas-197-investigation/test/public-schema.sql" \
-  --production "$HOME/sisukas-197-investigation/production/public-schema.sql"
-```
+- [Recovery operations overview](docs/operations/TEST-FIRST-ADOPTION-RUNBOOK.md)
+- [Test-only commit candidate](docs/operations/TEST-COMMIT-ADOPTION.md) — **not authorized for shared Test**
+- [Post-adoption verifier](docs/operations/TEST-POST-ADOPTION.md)
+- [Restore rehearsal](docs/operations/RESTORE-REHEARSAL.md) and [restored adoption rehearsal](docs/operations/RESTORED-ADOPTION.md)
+- [Supabase security verification](docs/operations/SUPABASE-SECURITY.md)
 
-This program never connects to a database. It removes only the random `pg_dump` `\\restrict` / `\\unrestrict` tokens, then verifies that removing the **exact** expected `0006` index from Test results in byte-for-byte identical SQL to Production. Unexpected schema drift or a changed index definition fails closed.
+Historical experiments are documented under [`docs/research/`](docs/research/). They explain why the canonical chain was created but **are not steps new contributors must repeat**.
 
-After a passing comparison, optionally generate a **candidate** from the Production dump **outside the repository**:
+## Folder layout
 
-```sh
-python3 backend/scripts/migration_recovery/compare_baseline.py \
-  --test "$HOME/sisukas-197-investigation/test/public-schema.sql" \
-  --production "$HOME/sisukas-197-investigation/production/public-schema.sql" \
-  --candidate "$HOME/sisukas-197-investigation/comparison/production-baseline-CANDIDATE.sql"
-```
+- `guard_db.cjs`: strict adapter used by `db:generate` and disposable `db:migrate`.
+- `check.sh`, `test_disposable_smoke.sh`: maintained developer/CI entry points.
+- `verify_test_adoption.sql`, `preflight_live_target.sql`, `commit_test_adoption.sql`: one-time operator tooling; never run through automatic deployment or npm migrate.
+- `reference/`, `disposable_*.sql`, `test_disposable_*.sh`, `prepare_*.py`, `verify_*.cjs`: historical fixtures and low-level integration test implementations, not public workflow interfaces.
+- `docs/research/`: chronological investigation notes.
+- `docs/operations/`: backup, recovery, authorization and validation procedures.
 
-The tool refuses to overwrite an existing candidate and creates it with private permissions. **Never apply this candidate to Test or Production**. It is the captured pre-`0006` *public schema*, not a verified Drizzle-generated migration. It omits privileges (`--no-privileges`) and can reference Supabase roles/extensions/functions requiring special local setup. It must not be added directly to `backend/drizzle` as a migration.
-
-## Test this tool
-
-```sh
-python3 -m unittest discover -s backend/tests/migration_recovery -v
-```
-
-No node modules or DB are needed. Python 3.10+ is required.
-
-## Before designing actual migrations / adoption
-
-1. Review the candidate against `src/db/schema.ts`, both historical snapshots, and all custom SQL, especially RLS/grants/triggers and PG extension dependencies.
-2. Restore the **pre-v0.9.0 backup only into an isolated PostgreSQL 17 database** and compare it with the current candidate. This is separate from fresh bootstrap validation.
-3. Decide and document the exact future Drizzle migration format under pinned `drizzle-kit` / `drizzle-orm` versions; Drizzle 0.x and v1 migration metadata differ.
-4. Prove an empty PostgreSQL 17 database can be provisioned from versioned SQL **including** roles/extensions/grants/RLS; compare its final schema with Test/Production expectations.
-5. Simulate both historical adoption cases on disposable copies: missing journal (Test) and `0000`-only journal (Production). Determine how to record *new* baseline adoption with separately verified SQL/hashes; **never fabricate records for lost historical migrations**.
-6. Treat `0006` as a separately authorized Production change under #218. Test must not replay it; Production must not receive it during baseline adoption.
-7. Introduce the final version-controlled migration chain, guarded execution command, failure recovery plan and deployment documentation only after these tests succeed.
-
-Until then, do **not** run `db:migrate`, `db:push`, or manually insert into `drizzle.__drizzle_migrations` on shared databases.
+Never commit dumps, credentials, or private inventory exports. The #197 scoped dumps are not full Supabase backups.

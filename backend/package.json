@@ -6,6 +6,8 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "db:generate": "node scripts/migration_recovery/guard_db.cjs generate",
+    "db:check": "bash scripts/migration_recovery/check.sh",
+    "db:test:docker": "bash scripts/migration_recovery/test_disposable_smoke.sh",
     "db:migrate": "node scripts/migration_recovery/guard_db.cjs migrate",
     "db:push": "node scripts/migration_recovery/guard_db.cjs push",
     "db:studio": "node scripts/migration_recovery/guard_db.cjs studio",

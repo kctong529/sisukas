@@ -8,7 +8,7 @@ class RestoreRehearsalTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.script = (ROOT / 'rehearse_local_restore.sh').read_text()
-        cls.docs = (ROOT / 'RESTORE-REHEARSAL.md').read_text()
+        cls.docs = (ROOT / 'docs/operations/RESTORE-REHEARSAL.md').read_text()
 
     def test_isolation(self):
         for token in ('postgres:17', 'docker cp "$dump"',

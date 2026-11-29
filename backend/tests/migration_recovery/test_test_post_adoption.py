@@ -38,7 +38,7 @@ class TestPostAdoption(unittest.TestCase):
         self.assertIn('public_data_digest.sql', sh)
 
     def test_runbook_requires_separate_live_approval(self):
-        doc = (FIXTURE / 'TEST-POST-ADOPTION.md').read_text()
+        doc = (FIXTURE / 'docs/operations/TEST-POST-ADOPTION.md').read_text()
         self.assertIn('does not authorize', doc)
         self.assertIn('independently verify', doc)
         self.assertIn('read-only postflight', doc)

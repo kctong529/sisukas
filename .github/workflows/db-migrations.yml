@@ -1,0 +1,55 @@
+name: Database migration checks
+
+on:
+  pull_request:
+    paths:
+      - 'backend/src/db/**'
+      - 'backend/drizzle/**'
+      - 'backend/drizzle.config.cjs'
+      - 'backend/package.json'
+      - 'backend/package-lock.json'
+      - 'backend/scripts/migration_recovery/**'
+      - 'backend/tests/migration_recovery/**'
+      - '.github/workflows/db-migrations.yml'
+  push:
+    branches: [dev, main]
+    paths:
+      - 'backend/src/db/**'
+      - 'backend/drizzle/**'
+      - 'backend/drizzle.config.cjs'
+      - 'backend/package.json'
+      - 'backend/package-lock.json'
+      - 'backend/scripts/migration_recovery/**'
+      - 'backend/tests/migration_recovery/**'
+      - '.github/workflows/db-migrations.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  migration-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install backend dependencies
+        run: npm ci
+        working-directory: backend
+
+      - name: Validate migration files and metadata
+        run: npm run db:check
+        working-directory: backend
+
+      - name: Test migrations against PostgreSQL 17
+        run: npm run db:test:docker
+        working-directory: backend

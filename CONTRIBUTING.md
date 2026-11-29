@@ -154,6 +154,8 @@ Add or update tests when changing behavior. Consider boundary conditions and fai
 
 Run the relevant checks locally before opening a pull request. Consult the component-specific documentation and existing CI workflows for further guidance.
 
+For backend database/schema changes, follow the [database contributor workflow](backend/DATABASE.md), including `npm run db:check`. Do not run Drizzle migrations against shared Test or Production databases as part of a pull request.
+
 If some checks cannot be run, explain this in the pull request.
 
 ## 7. Documentation and design consistency

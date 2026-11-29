@@ -74,7 +74,7 @@ class ReviewGateTest(unittest.TestCase):
                     review.inspect_archive(archive, 'test_post0006')
 
     def test_runbook_requires_distinct_test_and_production_authorization(self):
-        doc = (ROOT / 'TEST-FIRST-ADOPTION-RUNBOOK.md').read_text()
+        doc = (ROOT / 'docs/operations/TEST-FIRST-ADOPTION-RUNBOOK.md').read_text()
         self.assertIn('does not contain a command to modify shared', doc)
         self.assertIn('Connection is lost during COMMIT', doc)
         self.assertIn('#218', doc)

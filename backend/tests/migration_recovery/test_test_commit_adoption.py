@@ -38,7 +38,7 @@ class TestCommitAdoption(unittest.TestCase):
         self.assertIn('public_data_digest.sql', script)
 
     def test_documented_live_guard(self):
-        text = (FIXTURE / 'TEST-COMMIT-ADOPTION.md').read_text()
+        text = (FIXTURE / 'docs/operations/TEST-COMMIT-ADOPTION.md').read_text()
         self.assertIn('NOT authorization', text)
         self.assertIn('full', text)
         self.assertIn('PITR', text)
