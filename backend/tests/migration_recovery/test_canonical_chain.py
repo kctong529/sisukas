@@ -34,6 +34,21 @@ class CanonicalChainTest(unittest.TestCase):
         self.assertEqual(manifest['original_0006_sha256'],
                          hashlib.sha256((BACKEND/'drizzle/sql/0006_account_provider_identity_unique.sql').read_bytes()).hexdigest())
 
+    def test_baseline_formatting_preserves_executable_sql(self):
+        baseline = (CANONICAL / '0000_sisukas_baseline.sql').read_text()
+        original = (RECOVERY / 'reference/production_pre0006.sql').read_text()
+
+        def executable_lines(source):
+            return [line for line in source.splitlines()
+                    if line.strip() and not line.lstrip().startswith('--')]
+
+        # Fresh provisioning deliberately tolerates an already-created public schema.
+        original = original.replace('CREATE SCHEMA public;',
+                                    'CREATE SCHEMA IF NOT EXISTS public;')
+        self.assertEqual(executable_lines(baseline), executable_lines(original))
+        self.assertNotIn('--\n-- Name:', baseline)
+        self.assertNotIn('--\n-- PostgreSQL database dump', baseline)
+
     def test_no_disposable_probe_or_missing_history_reconstruction(self):
         migration_files = sorted(p.name for p in CANONICAL.glob('*.sql'))
         self.assertEqual(migration_files, ['0000_sisukas_baseline.sql','0001_provider_identity.sql'])

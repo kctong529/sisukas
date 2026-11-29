@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # #197: Drizzle Kit generate snapshot probe. No database or external DB URL is used.
 set -Eeuo pipefail
-[[ $# -eq 0 ]] || { echo 'Usage: test_disposable_drizzle_kit_generate.sh' >&2; exit 2; }
+[[ $# -eq 0 || ( $# -eq 1 && "$1" == '--export-snapshots' ) ]] || { echo 'Usage: test_disposable_drizzle_kit_generate.sh [--export-snapshots]' >&2; exit 2; }
+export_snapshots=0
+[[ $# -eq 0 ]] || export_snapshots=1
 command -v docker >/dev/null || { echo 'Docker is required' >&2; exit 2; }
 command -v python3 >/dev/null || { echo 'Python 3 is required' >&2; exit 2; }
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
@@ -74,4 +76,26 @@ node_run './node_modules/.bin/drizzle-kit generate --config=drizzle.canonical.co
 [[ "$(find "$work/canonical" -maxdepth 1 -name '*.sql' | wc -l | tr -d ' ')" == 3 ]] || {
  echo 'Unexpected additional migration on unchanged probe schema' >&2; exit 1;
 }
+if [[ "$export_snapshots" == 1 ]]; then
+  echo '== Export the validated snapshot pair to the canonical folder =='
+  python3 - "$work/canonical/meta" "$canonical/meta" <<'PYTHON'
+from pathlib import Path
+import sys
+src, dst = map(Path, sys.argv[1:])
+for name in ('0000_snapshot.json','0001_snapshot.json'):
+    if (dst/name).exists():
+        raise SystemExit(f'REFUSED: snapshot already exists: {dst/name}')
+# Exclusive create; never silently overwrite an existing reviewed snapshot.
+created=[]
+try:
+    for name in ('0000_snapshot.json','0001_snapshot.json'):
+        with (dst/name).open('x') as out:
+            created.append(dst/name)
+            out.write((src/name).read_text())
+except Exception:
+    for p in created: p.unlink(missing_ok=True)
+    raise
+print('PASS: exported validated canonical snapshot pair; review and commit both files')
+PYTHON
+fi
 echo 'PASS: disposable Drizzle Kit v7 canonical snapshots and incremental generation'

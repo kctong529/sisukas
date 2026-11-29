@@ -3,14 +3,6 @@
 -- Requires Supabase-compatible auth.uid() and authenticated role.
 -- Do not replay this DDL against an existing application database.
 
---
--- PostgreSQL database dump
---
-
-
--- Dumped from database version 17.6
--- Dumped by pg_dump version 17.11 (Homebrew)
-
 SET statement_timeout = 0;
 SET lock_timeout = 0;
 SET idle_in_transaction_session_timeout = 0;
@@ -23,23 +15,15 @@ SET xmloption = content;
 SET client_min_messages = warning;
 SET row_security = off;
 
---
--- Name: public; Type: SCHEMA; Schema: -; Owner: -
---
+-- Schema: public
 
 CREATE SCHEMA IF NOT EXISTS public;
 
-
---
--- Name: SCHEMA public; Type: COMMENT; Schema: -; Owner: -
---
+-- Comment: SCHEMA public
 
 COMMENT ON SCHEMA public IS 'standard public schema';
 
-
---
--- Name: enforce_exactly_one_active_plan(); Type: FUNCTION; Schema: public; Owner: -
---
+-- Function: enforce_exactly_one_active_plan()
 
 CREATE FUNCTION public.enforce_exactly_one_active_plan() RETURNS trigger
     LANGUAGE plpgsql
@@ -83,14 +67,11 @@ begin
 end;
 $$;
 
-
 SET default_tablespace = '';
 
 SET default_table_access_method = heap;
 
---
--- Name: account; Type: TABLE; Schema: public; Owner: -
---
+-- Table: account
 
 CREATE TABLE public.account (
     id text NOT NULL,
@@ -108,10 +89,7 @@ CREATE TABLE public.account (
     updated_at timestamp without time zone NOT NULL
 );
 
-
---
--- Name: calendar_hidden_groups; Type: TABLE; Schema: public; Owner: -
---
+-- Table: calendar_hidden_groups
 
 CREATE TABLE public.calendar_hidden_groups (
     plan_id uuid NOT NULL,
@@ -122,10 +100,7 @@ CREATE TABLE public.calendar_hidden_groups (
     CONSTRAINT calendar_hidden_groups_offering_nonempty CHECK ((length((course_offering_id)::text) > 0))
 );
 
-
---
--- Name: calendar_occurrence_overrides; Type: TABLE; Schema: public; Owner: -
---
+-- Table: calendar_occurrence_overrides
 
 CREATE TABLE public.calendar_occurrence_overrides (
     plan_id uuid NOT NULL,
@@ -145,10 +120,7 @@ CREATE TABLE public.calendar_occurrence_overrides (
     CONSTRAINT calendar_occurrence_visibility_valid CHECK ((visibility = ANY (ARRAY['visible'::text, 'hidden'::text])))
 );
 
-
---
--- Name: course_grades; Type: TABLE; Schema: public; Owner: -
---
+-- Table: course_grades
 
 CREATE TABLE public.course_grades (
     user_id text NOT NULL,
@@ -158,10 +130,7 @@ CREATE TABLE public.course_grades (
     updated_at timestamp without time zone DEFAULT now() NOT NULL
 );
 
-
---
--- Name: course_snapshots; Type: TABLE; Schema: public; Owner: -
---
+-- Table: course_snapshots
 
 CREATE TABLE public.course_snapshots (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
@@ -182,10 +151,7 @@ CREATE TABLE public.course_snapshots (
     updated_at timestamp without time zone DEFAULT now() NOT NULL
 );
 
-
---
--- Name: favourites; Type: TABLE; Schema: public; Owner: -
---
+-- Table: favourites
 
 CREATE TABLE public.favourites (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
@@ -195,10 +161,7 @@ CREATE TABLE public.favourites (
     added_at timestamp without time zone DEFAULT now() NOT NULL
 );
 
-
---
--- Name: feedback; Type: TABLE; Schema: public; Owner: -
---
+-- Table: feedback
 
 CREATE TABLE public.feedback (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
@@ -210,10 +173,7 @@ CREATE TABLE public.feedback (
     updated_at timestamp without time zone DEFAULT now() NOT NULL
 );
 
-
---
--- Name: plan_instances; Type: TABLE; Schema: public; Owner: -
---
+-- Table: plan_instances
 
 CREATE TABLE public.plan_instances (
     plan_id uuid NOT NULL,
@@ -221,10 +181,7 @@ CREATE TABLE public.plan_instances (
     added_at timestamp without time zone DEFAULT now() NOT NULL
 );
 
-
---
--- Name: plans; Type: TABLE; Schema: public; Owner: -
---
+-- Table: plans
 
 CREATE TABLE public.plans (
     id uuid DEFAULT gen_random_uuid() NOT NULL,
@@ -235,10 +192,7 @@ CREATE TABLE public.plans (
     updated_at timestamp without time zone DEFAULT now() NOT NULL
 );
 
-
---
--- Name: session; Type: TABLE; Schema: public; Owner: -
---
+-- Table: session
 
 CREATE TABLE public.session (
     id text NOT NULL,
@@ -251,10 +205,7 @@ CREATE TABLE public.session (
     user_id text NOT NULL
 );
 
-
---
--- Name: user; Type: TABLE; Schema: public; Owner: -
---
+-- Table: user
 
 CREATE TABLE public."user" (
     id text NOT NULL,
@@ -266,10 +217,7 @@ CREATE TABLE public."user" (
     updated_at timestamp without time zone DEFAULT now() NOT NULL
 );
 
-
---
--- Name: verification; Type: TABLE; Schema: public; Owner: -
---
+-- Table: verification
 
 CREATE TABLE public.verification (
     id text NOT NULL,
@@ -280,359 +228,220 @@ CREATE TABLE public.verification (
     updated_at timestamp without time zone DEFAULT now() NOT NULL
 );
 
-
---
--- Name: account account_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
+-- Constraint: account account_pkey
 
 ALTER TABLE ONLY public.account
     ADD CONSTRAINT account_pkey PRIMARY KEY (id);
 
-
---
--- Name: calendar_hidden_groups calendar_hidden_groups_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
+-- Constraint: calendar_hidden_groups calendar_hidden_groups_pkey
 
 ALTER TABLE ONLY public.calendar_hidden_groups
     ADD CONSTRAINT calendar_hidden_groups_pkey PRIMARY KEY (plan_id, course_offering_id, study_group_id);
 
-
---
--- Name: calendar_occurrence_overrides calendar_occurrence_overrides_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
+-- Constraint: calendar_occurrence_overrides calendar_occurrence_overrides_pkey
 
 ALTER TABLE ONLY public.calendar_occurrence_overrides
     ADD CONSTRAINT calendar_occurrence_overrides_pkey PRIMARY KEY (plan_id, course_offering_id, study_group_id, occurrence_key_version, occurrence_key_hash);
 
-
---
--- Name: course_grades course_grades_user_id_course_unit_id_pk; Type: CONSTRAINT; Schema: public; Owner: -
---
+-- Constraint: course_grades course_grades_user_id_course_unit_id_pk
 
 ALTER TABLE ONLY public.course_grades
     ADD CONSTRAINT course_grades_user_id_course_unit_id_pk PRIMARY KEY (user_id, course_unit_id);
 
-
---
--- Name: course_snapshots course_snapshots_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
+-- Constraint: course_snapshots course_snapshots_pkey
 
 ALTER TABLE ONLY public.course_snapshots
     ADD CONSTRAINT course_snapshots_pkey PRIMARY KEY (id);
 
-
---
--- Name: favourites favourites_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
+-- Constraint: favourites favourites_pkey
 
 ALTER TABLE ONLY public.favourites
     ADD CONSTRAINT favourites_pkey PRIMARY KEY (id);
 
-
---
--- Name: feedback feedback_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
+-- Constraint: feedback feedback_pkey
 
 ALTER TABLE ONLY public.feedback
     ADD CONSTRAINT feedback_pkey PRIMARY KEY (id);
 
-
---
--- Name: plan_instances plan_instances_plan_id_instance_id_pk; Type: CONSTRAINT; Schema: public; Owner: -
---
+-- Constraint: plan_instances plan_instances_plan_id_instance_id_pk
 
 ALTER TABLE ONLY public.plan_instances
     ADD CONSTRAINT plan_instances_plan_id_instance_id_pk PRIMARY KEY (plan_id, instance_id);
 
-
---
--- Name: plans plans_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
+-- Constraint: plans plans_pkey
 
 ALTER TABLE ONLY public.plans
     ADD CONSTRAINT plans_pkey PRIMARY KEY (id);
 
-
---
--- Name: session session_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
+-- Constraint: session session_pkey
 
 ALTER TABLE ONLY public.session
     ADD CONSTRAINT session_pkey PRIMARY KEY (id);
 
-
---
--- Name: session session_token_unique; Type: CONSTRAINT; Schema: public; Owner: -
---
+-- Constraint: session session_token_unique
 
 ALTER TABLE ONLY public.session
     ADD CONSTRAINT session_token_unique UNIQUE (token);
 
-
---
--- Name: user user_email_unique; Type: CONSTRAINT; Schema: public; Owner: -
---
+-- Constraint: user user_email_unique
 
 ALTER TABLE ONLY public."user"
     ADD CONSTRAINT user_email_unique UNIQUE (email);
 
-
---
--- Name: user user_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
+-- Constraint: user user_pkey
 
 ALTER TABLE ONLY public."user"
     ADD CONSTRAINT user_pkey PRIMARY KEY (id);
 
-
---
--- Name: verification verification_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
+-- Constraint: verification verification_pkey
 
 ALTER TABLE ONLY public.verification
     ADD CONSTRAINT verification_pkey PRIMARY KEY (id);
 
-
---
--- Name: account_userId_idx; Type: INDEX; Schema: public; Owner: -
---
+-- Index: account_userId_idx
 
 CREATE INDEX "account_userId_idx" ON public.account USING btree (user_id);
 
-
---
--- Name: course_grades_userId_courseUnitId_idx; Type: INDEX; Schema: public; Owner: -
---
+-- Index: course_grades_userId_courseUnitId_idx
 
 CREATE INDEX "course_grades_userId_courseUnitId_idx" ON public.course_grades USING btree (user_id, course_unit_id);
 
-
---
--- Name: course_grades_userId_idx; Type: INDEX; Schema: public; Owner: -
---
+-- Index: course_grades_userId_idx
 
 CREATE INDEX "course_grades_userId_idx" ON public.course_grades USING btree (user_id);
 
-
---
--- Name: course_snapshots_code_cur_uniq; Type: INDEX; Schema: public; Owner: -
---
+-- Index: course_snapshots_code_cur_uniq
 
 CREATE UNIQUE INDEX course_snapshots_code_cur_uniq ON public.course_snapshots USING btree (course_code, course_id);
 
-
---
--- Name: course_snapshots_courseCode_idx; Type: INDEX; Schema: public; Owner: -
---
+-- Index: course_snapshots_courseCode_idx
 
 CREATE INDEX "course_snapshots_courseCode_idx" ON public.course_snapshots USING btree (course_code);
 
-
---
--- Name: course_snapshots_expiresAt_idx; Type: INDEX; Schema: public; Owner: -
---
+-- Index: course_snapshots_expiresAt_idx
 
 CREATE INDEX "course_snapshots_expiresAt_idx" ON public.course_snapshots USING btree (expires_at);
 
-
---
--- Name: favourites_userId_idx; Type: INDEX; Schema: public; Owner: -
---
+-- Index: favourites_userId_idx
 
 CREATE INDEX "favourites_userId_idx" ON public.favourites USING btree (user_id);
 
-
---
--- Name: favourites_user_course_uniq; Type: INDEX; Schema: public; Owner: -
---
+-- Index: favourites_user_course_uniq
 
 CREATE UNIQUE INDEX favourites_user_course_uniq ON public.favourites USING btree (user_id, course_id);
 
-
---
--- Name: plans_one_active_per_user; Type: INDEX; Schema: public; Owner: -
---
+-- Index: plans_one_active_per_user
 
 CREATE UNIQUE INDEX plans_one_active_per_user ON public.plans USING btree (user_id) WHERE (is_active = true);
 
-
---
--- Name: plans_userId_idx; Type: INDEX; Schema: public; Owner: -
---
+-- Index: plans_userId_idx
 
 CREATE INDEX "plans_userId_idx" ON public.plans USING btree (user_id);
 
-
---
--- Name: plans_userId_isActive_idx; Type: INDEX; Schema: public; Owner: -
---
+-- Index: plans_userId_isActive_idx
 
 CREATE INDEX "plans_userId_isActive_idx" ON public.plans USING btree (user_id, is_active);
 
-
---
--- Name: session_userId_idx; Type: INDEX; Schema: public; Owner: -
---
+-- Index: session_userId_idx
 
 CREATE INDEX "session_userId_idx" ON public.session USING btree (user_id);
 
-
---
--- Name: verification_identifier_idx; Type: INDEX; Schema: public; Owner: -
---
+-- Index: verification_identifier_idx
 
 CREATE INDEX verification_identifier_idx ON public.verification USING btree (identifier);
 
-
---
--- Name: plans plans_exactly_one_active_per_user; Type: TRIGGER; Schema: public; Owner: -
---
+-- Trigger: plans plans_exactly_one_active_per_user
 
 CREATE CONSTRAINT TRIGGER plans_exactly_one_active_per_user AFTER INSERT OR DELETE OR UPDATE ON public.plans DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION public.enforce_exactly_one_active_plan();
 
-
---
--- Name: account account_user_id_user_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
---
+-- Fk Constraint: account account_user_id_user_id_fk
 
 ALTER TABLE ONLY public.account
     ADD CONSTRAINT account_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES public."user"(id) ON DELETE CASCADE;
 
-
---
--- Name: calendar_hidden_groups calendar_hidden_groups_plan_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
+-- Fk Constraint: calendar_hidden_groups calendar_hidden_groups_plan_id_fkey
 
 ALTER TABLE ONLY public.calendar_hidden_groups
     ADD CONSTRAINT calendar_hidden_groups_plan_id_fkey FOREIGN KEY (plan_id) REFERENCES public.plans(id) ON DELETE CASCADE;
 
-
---
--- Name: calendar_occurrence_overrides calendar_occurrence_overrides_plan_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
+-- Fk Constraint: calendar_occurrence_overrides calendar_occurrence_overrides_plan_id_fkey
 
 ALTER TABLE ONLY public.calendar_occurrence_overrides
     ADD CONSTRAINT calendar_occurrence_overrides_plan_id_fkey FOREIGN KEY (plan_id) REFERENCES public.plans(id) ON DELETE CASCADE;
 
-
---
--- Name: course_grades course_grades_user_id_user_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
---
+-- Fk Constraint: course_grades course_grades_user_id_user_id_fk
 
 ALTER TABLE ONLY public.course_grades
     ADD CONSTRAINT course_grades_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES public."user"(id) ON DELETE CASCADE;
 
-
---
--- Name: favourites favourites_user_id_user_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
---
+-- Fk Constraint: favourites favourites_user_id_user_id_fk
 
 ALTER TABLE ONLY public.favourites
     ADD CONSTRAINT favourites_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES public."user"(id) ON DELETE CASCADE;
 
-
---
--- Name: feedback feedback_user_id_user_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
---
+-- Fk Constraint: feedback feedback_user_id_user_id_fk
 
 ALTER TABLE ONLY public.feedback
     ADD CONSTRAINT feedback_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES public."user"(id) ON DELETE CASCADE;
 
-
---
--- Name: plan_instances plan_instances_plan_id_plans_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
---
+-- Fk Constraint: plan_instances plan_instances_plan_id_plans_id_fk
 
 ALTER TABLE ONLY public.plan_instances
     ADD CONSTRAINT plan_instances_plan_id_plans_id_fk FOREIGN KEY (plan_id) REFERENCES public.plans(id) ON DELETE CASCADE;
 
-
---
--- Name: plans plans_user_id_user_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
---
+-- Fk Constraint: plans plans_user_id_user_id_fk
 
 ALTER TABLE ONLY public.plans
     ADD CONSTRAINT plans_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES public."user"(id) ON DELETE CASCADE;
 
-
---
--- Name: session session_user_id_user_id_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
---
+-- Fk Constraint: session session_user_id_user_id_fk
 
 ALTER TABLE ONLY public.session
     ADD CONSTRAINT session_user_id_user_id_fk FOREIGN KEY (user_id) REFERENCES public."user"(id) ON DELETE CASCADE;
 
-
---
--- Name: account; Type: ROW SECURITY; Schema: public; Owner: -
---
+-- Row Security: account
 
 ALTER TABLE public.account ENABLE ROW LEVEL SECURITY;
 
---
--- Name: account account_delete_own; Type: POLICY; Schema: public; Owner: -
---
+-- Policy: account account_delete_own
 
 CREATE POLICY account_delete_own ON public.account FOR DELETE TO authenticated USING ((user_id = (auth.uid())::text));
 
-
---
--- Name: account account_insert_own; Type: POLICY; Schema: public; Owner: -
---
+-- Policy: account account_insert_own
 
 CREATE POLICY account_insert_own ON public.account FOR INSERT TO authenticated WITH CHECK ((user_id = (auth.uid())::text));
 
-
---
--- Name: account account_select_own; Type: POLICY; Schema: public; Owner: -
---
+-- Policy: account account_select_own
 
 CREATE POLICY account_select_own ON public.account FOR SELECT TO authenticated USING ((user_id = (auth.uid())::text));
 
-
---
--- Name: account account_update_own; Type: POLICY; Schema: public; Owner: -
---
+-- Policy: account account_update_own
 
 CREATE POLICY account_update_own ON public.account FOR UPDATE TO authenticated USING ((user_id = (auth.uid())::text)) WITH CHECK ((user_id = (auth.uid())::text));
 
-
---
--- Name: calendar_hidden_groups; Type: ROW SECURITY; Schema: public; Owner: -
---
+-- Row Security: calendar_hidden_groups
 
 ALTER TABLE public.calendar_hidden_groups ENABLE ROW LEVEL SECURITY;
 
---
--- Name: calendar_hidden_groups calendar_hidden_groups_delete_via_plan; Type: POLICY; Schema: public; Owner: -
---
+-- Policy: calendar_hidden_groups calendar_hidden_groups_delete_via_plan
 
 CREATE POLICY calendar_hidden_groups_delete_via_plan ON public.calendar_hidden_groups FOR DELETE TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.plans p
   WHERE ((p.id = calendar_hidden_groups.plan_id) AND (p.user_id = (( SELECT auth.uid() AS uid))::text)))));
 
-
---
--- Name: calendar_hidden_groups calendar_hidden_groups_insert_via_plan; Type: POLICY; Schema: public; Owner: -
---
+-- Policy: calendar_hidden_groups calendar_hidden_groups_insert_via_plan
 
 CREATE POLICY calendar_hidden_groups_insert_via_plan ON public.calendar_hidden_groups FOR INSERT TO authenticated WITH CHECK ((EXISTS ( SELECT 1
    FROM public.plans p
   WHERE ((p.id = calendar_hidden_groups.plan_id) AND (p.user_id = (( SELECT auth.uid() AS uid))::text)))));
 
-
---
--- Name: calendar_hidden_groups calendar_hidden_groups_select_via_plan; Type: POLICY; Schema: public; Owner: -
---
+-- Policy: calendar_hidden_groups calendar_hidden_groups_select_via_plan
 
 CREATE POLICY calendar_hidden_groups_select_via_plan ON public.calendar_hidden_groups FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.plans p
   WHERE ((p.id = calendar_hidden_groups.plan_id) AND (p.user_id = (( SELECT auth.uid() AS uid))::text)))));
 
-
---
--- Name: calendar_hidden_groups calendar_hidden_groups_update_via_plan; Type: POLICY; Schema: public; Owner: -
---
+-- Policy: calendar_hidden_groups calendar_hidden_groups_update_via_plan
 
 CREATE POLICY calendar_hidden_groups_update_via_plan ON public.calendar_hidden_groups FOR UPDATE TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.plans p
@@ -640,43 +449,29 @@ CREATE POLICY calendar_hidden_groups_update_via_plan ON public.calendar_hidden_g
    FROM public.plans p
   WHERE ((p.id = calendar_hidden_groups.plan_id) AND (p.user_id = (( SELECT auth.uid() AS uid))::text)))));
 
-
---
--- Name: calendar_occurrence_overrides calendar_occurrence_delete_via_plan; Type: POLICY; Schema: public; Owner: -
---
+-- Policy: calendar_occurrence_overrides calendar_occurrence_delete_via_plan
 
 CREATE POLICY calendar_occurrence_delete_via_plan ON public.calendar_occurrence_overrides FOR DELETE TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.plans p
   WHERE ((p.id = calendar_occurrence_overrides.plan_id) AND (p.user_id = (( SELECT auth.uid() AS uid))::text)))));
 
-
---
--- Name: calendar_occurrence_overrides calendar_occurrence_insert_via_plan; Type: POLICY; Schema: public; Owner: -
---
+-- Policy: calendar_occurrence_overrides calendar_occurrence_insert_via_plan
 
 CREATE POLICY calendar_occurrence_insert_via_plan ON public.calendar_occurrence_overrides FOR INSERT TO authenticated WITH CHECK ((EXISTS ( SELECT 1
    FROM public.plans p
   WHERE ((p.id = calendar_occurrence_overrides.plan_id) AND (p.user_id = (( SELECT auth.uid() AS uid))::text)))));
 
-
---
--- Name: calendar_occurrence_overrides; Type: ROW SECURITY; Schema: public; Owner: -
---
+-- Row Security: calendar_occurrence_overrides
 
 ALTER TABLE public.calendar_occurrence_overrides ENABLE ROW LEVEL SECURITY;
 
---
--- Name: calendar_occurrence_overrides calendar_occurrence_select_via_plan; Type: POLICY; Schema: public; Owner: -
---
+-- Policy: calendar_occurrence_overrides calendar_occurrence_select_via_plan
 
 CREATE POLICY calendar_occurrence_select_via_plan ON public.calendar_occurrence_overrides FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.plans p
   WHERE ((p.id = calendar_occurrence_overrides.plan_id) AND (p.user_id = (( SELECT auth.uid() AS uid))::text)))));
 
-
---
--- Name: calendar_occurrence_overrides calendar_occurrence_update_via_plan; Type: POLICY; Schema: public; Owner: -
---
+-- Policy: calendar_occurrence_overrides calendar_occurrence_update_via_plan
 
 CREATE POLICY calendar_occurrence_update_via_plan ON public.calendar_occurrence_overrides FOR UPDATE TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.plans p
@@ -684,145 +479,89 @@ CREATE POLICY calendar_occurrence_update_via_plan ON public.calendar_occurrence_
    FROM public.plans p
   WHERE ((p.id = calendar_occurrence_overrides.plan_id) AND (p.user_id = (( SELECT auth.uid() AS uid))::text)))));
 
-
---
--- Name: course_grades; Type: ROW SECURITY; Schema: public; Owner: -
---
+-- Row Security: course_grades
 
 ALTER TABLE public.course_grades ENABLE ROW LEVEL SECURITY;
 
---
--- Name: course_grades course_grades_delete_own; Type: POLICY; Schema: public; Owner: -
---
+-- Policy: course_grades course_grades_delete_own
 
 CREATE POLICY course_grades_delete_own ON public.course_grades FOR DELETE TO authenticated USING ((user_id = (auth.uid())::text));
 
-
---
--- Name: course_grades course_grades_insert_own; Type: POLICY; Schema: public; Owner: -
---
+-- Policy: course_grades course_grades_insert_own
 
 CREATE POLICY course_grades_insert_own ON public.course_grades FOR INSERT TO authenticated WITH CHECK ((user_id = (auth.uid())::text));
 
-
---
--- Name: course_grades course_grades_select_own; Type: POLICY; Schema: public; Owner: -
---
+-- Policy: course_grades course_grades_select_own
 
 CREATE POLICY course_grades_select_own ON public.course_grades FOR SELECT TO authenticated USING ((user_id = (auth.uid())::text));
 
-
---
--- Name: course_grades course_grades_update_own; Type: POLICY; Schema: public; Owner: -
---
+-- Policy: course_grades course_grades_update_own
 
 CREATE POLICY course_grades_update_own ON public.course_grades FOR UPDATE TO authenticated USING ((user_id = (auth.uid())::text)) WITH CHECK ((user_id = (auth.uid())::text));
 
-
---
--- Name: favourites; Type: ROW SECURITY; Schema: public; Owner: -
---
+-- Row Security: favourites
 
 ALTER TABLE public.favourites ENABLE ROW LEVEL SECURITY;
 
---
--- Name: favourites favourites_delete_own; Type: POLICY; Schema: public; Owner: -
---
+-- Policy: favourites favourites_delete_own
 
 CREATE POLICY favourites_delete_own ON public.favourites FOR DELETE TO authenticated USING ((user_id = (auth.uid())::text));
 
-
---
--- Name: favourites favourites_insert_own; Type: POLICY; Schema: public; Owner: -
---
+-- Policy: favourites favourites_insert_own
 
 CREATE POLICY favourites_insert_own ON public.favourites FOR INSERT TO authenticated WITH CHECK ((user_id = (auth.uid())::text));
 
-
---
--- Name: favourites favourites_select_own; Type: POLICY; Schema: public; Owner: -
---
+-- Policy: favourites favourites_select_own
 
 CREATE POLICY favourites_select_own ON public.favourites FOR SELECT TO authenticated USING ((user_id = (auth.uid())::text));
 
-
---
--- Name: favourites favourites_update_own; Type: POLICY; Schema: public; Owner: -
---
+-- Policy: favourites favourites_update_own
 
 CREATE POLICY favourites_update_own ON public.favourites FOR UPDATE TO authenticated USING ((user_id = (auth.uid())::text)) WITH CHECK ((user_id = (auth.uid())::text));
 
-
---
--- Name: feedback; Type: ROW SECURITY; Schema: public; Owner: -
---
+-- Row Security: feedback
 
 ALTER TABLE public.feedback ENABLE ROW LEVEL SECURITY;
 
---
--- Name: feedback feedback_delete_own; Type: POLICY; Schema: public; Owner: -
---
+-- Policy: feedback feedback_delete_own
 
 CREATE POLICY feedback_delete_own ON public.feedback FOR DELETE TO authenticated USING ((user_id = (auth.uid())::text));
 
-
---
--- Name: feedback feedback_insert_own; Type: POLICY; Schema: public; Owner: -
---
+-- Policy: feedback feedback_insert_own
 
 CREATE POLICY feedback_insert_own ON public.feedback FOR INSERT TO authenticated WITH CHECK ((user_id = (auth.uid())::text));
 
-
---
--- Name: feedback feedback_select_own; Type: POLICY; Schema: public; Owner: -
---
+-- Policy: feedback feedback_select_own
 
 CREATE POLICY feedback_select_own ON public.feedback FOR SELECT TO authenticated USING ((user_id = (auth.uid())::text));
 
-
---
--- Name: feedback feedback_update_own; Type: POLICY; Schema: public; Owner: -
---
+-- Policy: feedback feedback_update_own
 
 CREATE POLICY feedback_update_own ON public.feedback FOR UPDATE TO authenticated USING ((user_id = (auth.uid())::text)) WITH CHECK ((user_id = (auth.uid())::text));
 
-
---
--- Name: plan_instances; Type: ROW SECURITY; Schema: public; Owner: -
---
+-- Row Security: plan_instances
 
 ALTER TABLE public.plan_instances ENABLE ROW LEVEL SECURITY;
 
---
--- Name: plan_instances plan_instances_delete_via_plan; Type: POLICY; Schema: public; Owner: -
---
+-- Policy: plan_instances plan_instances_delete_via_plan
 
 CREATE POLICY plan_instances_delete_via_plan ON public.plan_instances FOR DELETE TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.plans p
   WHERE ((p.id = plan_instances.plan_id) AND (p.user_id = (auth.uid())::text)))));
 
-
---
--- Name: plan_instances plan_instances_insert_via_plan; Type: POLICY; Schema: public; Owner: -
---
+-- Policy: plan_instances plan_instances_insert_via_plan
 
 CREATE POLICY plan_instances_insert_via_plan ON public.plan_instances FOR INSERT TO authenticated WITH CHECK ((EXISTS ( SELECT 1
    FROM public.plans p
   WHERE ((p.id = plan_instances.plan_id) AND (p.user_id = (auth.uid())::text)))));
 
-
---
--- Name: plan_instances plan_instances_select_via_plan; Type: POLICY; Schema: public; Owner: -
---
+-- Policy: plan_instances plan_instances_select_via_plan
 
 CREATE POLICY plan_instances_select_via_plan ON public.plan_instances FOR SELECT TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.plans p
   WHERE ((p.id = plan_instances.plan_id) AND (p.user_id = (auth.uid())::text)))));
 
-
---
--- Name: plan_instances plan_instances_update_via_plan; Type: POLICY; Schema: public; Owner: -
---
+-- Policy: plan_instances plan_instances_update_via_plan
 
 CREATE POLICY plan_instances_update_via_plan ON public.plan_instances FOR UPDATE TO authenticated USING ((EXISTS ( SELECT 1
    FROM public.plans p
@@ -830,122 +569,70 @@ CREATE POLICY plan_instances_update_via_plan ON public.plan_instances FOR UPDATE
    FROM public.plans p
   WHERE ((p.id = plan_instances.plan_id) AND (p.user_id = (auth.uid())::text)))));
 
-
---
--- Name: plans; Type: ROW SECURITY; Schema: public; Owner: -
---
+-- Row Security: plans
 
 ALTER TABLE public.plans ENABLE ROW LEVEL SECURITY;
 
---
--- Name: plans plans_delete_own; Type: POLICY; Schema: public; Owner: -
---
+-- Policy: plans plans_delete_own
 
 CREATE POLICY plans_delete_own ON public.plans FOR DELETE TO authenticated USING ((user_id = (auth.uid())::text));
 
-
---
--- Name: plans plans_insert_own; Type: POLICY; Schema: public; Owner: -
---
+-- Policy: plans plans_insert_own
 
 CREATE POLICY plans_insert_own ON public.plans FOR INSERT TO authenticated WITH CHECK ((user_id = (auth.uid())::text));
 
-
---
--- Name: plans plans_select_own; Type: POLICY; Schema: public; Owner: -
---
+-- Policy: plans plans_select_own
 
 CREATE POLICY plans_select_own ON public.plans FOR SELECT TO authenticated USING ((user_id = (auth.uid())::text));
 
-
---
--- Name: plans plans_update_own; Type: POLICY; Schema: public; Owner: -
---
+-- Policy: plans plans_update_own
 
 CREATE POLICY plans_update_own ON public.plans FOR UPDATE TO authenticated USING ((user_id = (auth.uid())::text)) WITH CHECK ((user_id = (auth.uid())::text));
 
-
---
--- Name: session; Type: ROW SECURITY; Schema: public; Owner: -
---
+-- Row Security: session
 
 ALTER TABLE public.session ENABLE ROW LEVEL SECURITY;
 
---
--- Name: session session_delete_own; Type: POLICY; Schema: public; Owner: -
---
+-- Policy: session session_delete_own
 
 CREATE POLICY session_delete_own ON public.session FOR DELETE TO authenticated USING ((user_id = (auth.uid())::text));
 
-
---
--- Name: session session_insert_own; Type: POLICY; Schema: public; Owner: -
---
+-- Policy: session session_insert_own
 
 CREATE POLICY session_insert_own ON public.session FOR INSERT TO authenticated WITH CHECK ((user_id = (auth.uid())::text));
 
-
---
--- Name: session session_select_own; Type: POLICY; Schema: public; Owner: -
---
+-- Policy: session session_select_own
 
 CREATE POLICY session_select_own ON public.session FOR SELECT TO authenticated USING ((user_id = (auth.uid())::text));
 
-
---
--- Name: session session_update_own; Type: POLICY; Schema: public; Owner: -
---
+-- Policy: session session_update_own
 
 CREATE POLICY session_update_own ON public.session FOR UPDATE TO authenticated USING ((user_id = (auth.uid())::text)) WITH CHECK ((user_id = (auth.uid())::text));
 
-
---
--- Name: user; Type: ROW SECURITY; Schema: public; Owner: -
---
+-- Row Security: user
 
 ALTER TABLE public."user" ENABLE ROW LEVEL SECURITY;
 
---
--- Name: user user_delete_own; Type: POLICY; Schema: public; Owner: -
---
+-- Policy: user user_delete_own
 
 CREATE POLICY user_delete_own ON public."user" FOR DELETE TO authenticated USING ((id = (auth.uid())::text));
 
-
---
--- Name: user user_insert_own; Type: POLICY; Schema: public; Owner: -
---
+-- Policy: user user_insert_own
 
 CREATE POLICY user_insert_own ON public."user" FOR INSERT TO authenticated WITH CHECK ((id = (auth.uid())::text));
 
-
---
--- Name: user user_select_own; Type: POLICY; Schema: public; Owner: -
---
+-- Policy: user user_select_own
 
 CREATE POLICY user_select_own ON public."user" FOR SELECT TO authenticated USING ((id = (auth.uid())::text));
 
-
---
--- Name: user user_update_own; Type: POLICY; Schema: public; Owner: -
---
+-- Policy: user user_update_own
 
 CREATE POLICY user_update_own ON public."user" FOR UPDATE TO authenticated USING ((id = (auth.uid())::text)) WITH CHECK ((id = (auth.uid())::text));
 
-
---
--- Name: verification; Type: ROW SECURITY; Schema: public; Owner: -
---
+-- Row Security: verification
 
 ALTER TABLE public.verification ENABLE ROW LEVEL SECURITY;
 
---
--- Name: verification verification_deny_all; Type: POLICY; Schema: public; Owner: -
---
+-- Policy: verification verification_deny_all
 
 CREATE POLICY verification_deny_all ON public.verification TO authenticated USING (false) WITH CHECK (false);
-
-
---
--- PostgreSQL database dump complete
---

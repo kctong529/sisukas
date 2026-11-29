@@ -7,7 +7,7 @@
     {
       "tag": "0000_sisukas_baseline",
       "when": 1795000000000,
-      "sha256": "00ffb09960fb4ad307f04543eed456b548adefbce94f2227329f146a7ab8c31a"
+      "sha256": "bd37dd5f08278ed6f0b09f5af2b762aac7a297b8b709179ff8820147e393b37b"
     },
     {
       "tag": "0001_provider_identity",
