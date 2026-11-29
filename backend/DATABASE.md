@@ -9,6 +9,23 @@ This page is the **single starting point** for contributors. You do not need to 
 - `drizzle/sql/`: earlier manually authored SQL migrations retained for historical traceability. **Do not replay these on an existing database or use them as a parallel new-migration history.**
 - `scripts/migration_recovery/`: one-time #197 recovery and disposable verification fixtures; see [index](scripts/migration_recovery/README.md).
 
+## Persistent local development
+
+Start the local PostgreSQL 17 service from the repository root, then apply
+canonical migrations from `backend/`:
+
+```bash
+docker compose --profile local up -d postgres-dev
+cd backend
+npm ci
+npm run db:migrate:local
+npm run dev
+```
+
+Run `npm run db:smoke:local` in another terminal to test a real API/database read.
+See [LOCAL-DATABASE.md](LOCAL-DATABASE.md) for environment variables and safe
+stop/restart procedures. Never use `db:push` for local development.
+
 ## Everyday workflow
 
 From `backend/` after `npm ci`:
@@ -29,7 +46,7 @@ npm run db:test:docker
 
 ### Applying migrations
 
-`npm run db:migrate` is **disabled for shared environments**. It is supported only against an explicitly disposable PostgreSQL instance with `SISUKAS_DISPOSABLE_DB=1` and a port-qualified loopback `DATABASE_URL`; an SSH/port-forwarded loopback could still reach a remote database, so this is not a security guarantee. Prefer the Docker integration harness.
+`npm run db:migrate:local` is the supported **persistent Compose database** migration command. `npm run db:migrate` is **disabled for shared environments**. It is supported only against an explicitly disposable PostgreSQL instance with `SISUKAS_DISPOSABLE_DB=1` and a port-qualified loopback `DATABASE_URL`; an SSH/port-forwarded loopback could still reach a remote database, so this is not a security guarantee. Prefer the Docker integration harness.
 
 `npm run db:push` and `npm run db:studio` are disabled. **Do not bypass the guard by invoking Drizzle Kit directly against shared databases.**
 
@@ -41,4 +58,18 @@ Read [the operator runbook](scripts/migration_recovery/docs/operations/TEST-FIRS
 
 ## CI
 
-The migration CI workflow runs `npm run db:check` on migration-related pull requests, using only local source files and no database URL. `npm run db:test:docker` runs disposable PostgreSQL integration tests on demand (and may be added to protected CI when runner resources permit).
+The migration CI workflow runs **both** `npm run db:check` (offline metadata and generation checks) and `npm run db:test:docker` (isolated PostgreSQL 17 integration tests) for migration-related pull requests and pushes to `dev`/`main`. It does not connect to Supabase or run shared-database migrations.
+
+## Remote PostgreSQL TLS
+
+The runtime verifies remote PostgreSQL server certificates by default. Local
+Compose uses `sslmode=disable` only on loopback. A remote `DATABASE_URL` with
+`sslmode=require` still uses certificate verification; the runtime strips that
+option before configuring `pg` to avoid connection-string override behavior.
+For a private CA, set `SISUKAS_DB_TLS_CA_FILE` to a mounted PEM certificate path
+(or configure a trusted certificate chain in the runtime). If the existing
+Supabase pooler certificate chain is not trusted by the Cloud Run image, verify
+and install the appropriate CA before deploying this change. A temporary
+`SISUKAS_DB_TLS_INSECURE=1` opt-in reproduces the previous behavior with an
+explicit warning; do not make it the permanent deployment configuration.
+**Check both Test and Production connection TLS before rollout.**

@@ -8,10 +8,11 @@
 | --- | --- |
 | Validate migration code and ensure schema generation is a no-op | `npm run db:check` |
 | Generate a reviewed schema change | `npm run db:generate` |
-| Apply canonical migrations to explicitly disposable local PostgreSQL only | `npm run db:migrate` (requires special disposable env; see database guide) |
+| Apply canonical migrations to persistent Compose PostgreSQL 17 | `npm run db:migrate:local` |
+| Apply canonical migrations to explicitly disposable PostgreSQL only | `npm run db:migrate` (requires special disposable env; see database guide) |
 | Run disposable integration smoke checks | `npm run db:test:docker` |
 
-The schema (`src/db/schema.ts`) and canonical migrations (`drizzle/migrations/`) are the normal contributor-facing files. `db:push` and `db:studio` are disabled. Normal scripts **cannot** migrate shared Test or Production databases.
+The schema (`src/db/schema.ts`) and canonical migrations (`drizzle/migrations/`) are the normal contributor-facing files. `db:push` and `db:studio` are disabled. Normal scripts **cannot** migrate shared Test or Production databases. The persistent local Compose workflow is documented in [LOCAL-DATABASE.md](../../LOCAL-DATABASE.md).
 
 ## One-time #197 recovery (not normal development)
 

@@ -18,9 +18,10 @@ class LocalDatabaseWorkflowTests(unittest.TestCase):
         self.assertNotIn('docker compose down -v', script)
 
     def test_backend_accepts_loopback_without_tls(self):
-        source = (ROOT / 'backend/src/config/database.ts').read_text()
+        source = (ROOT / 'backend/src/config/databaseConnection.ts').read_text()
         self.assertIn("'127.0.0.1'", source)
-        self.assertIn('ssl: isLoopback ? false', source)
+        self.assertIn('const ssl = local ? false', source)
+        self.assertIn('rejectUnauthorized: !insecure', source)
 
     def test_npm_and_local_instructions(self):
         pkg = json.loads((ROOT / 'backend/package.json').read_text())

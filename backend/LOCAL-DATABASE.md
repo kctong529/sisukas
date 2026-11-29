@@ -77,6 +77,8 @@ In `NODE_ENV=development`, the backend refuses remote `DATABASE_URL` hosts by
 default, even if `DB_HOST` says `127.0.0.1`. To deliberately use a remote
 development database, set `SISUKAS_DB_TARGET=remote` and configure TLS; do not
 set this for routine local development. Deployments with `ENVIRONMENT=test` or
-`ENVIRONMENT=production` retain their existing connection policy. Loopback
+`ENVIRONMENT=production` bypass the local-target guard, but remote PostgreSQL
+connections now require verified TLS by default. See [DATABASE.md](DATABASE.md)
+for remote certificate/CA configuration and rollout cautions. Loopback
 checks cannot distinguish local PostgreSQL from an SSH tunnel, so the local
 migration and smoke commands independently verify the Compose server identity.
