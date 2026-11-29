@@ -13,7 +13,8 @@
     "db:studio": "node scripts/migration_recovery/guard_db.cjs studio",
     "test": "vitest",
     "test:rls": "vitest tests/rls.*.test.ts",
-    "bench": "vitest bench"
+    "bench": "vitest bench",
+    "db:migrate:local": "node scripts/db/migrate-local.cjs"
   },
   "dependencies": {
     "better-auth": "1.7.25",

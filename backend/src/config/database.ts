@@ -1,12 +1,16 @@
-// src/config/database.ts
 import { Pool } from 'pg';
+
+// The standalone local PG17 Compose service uses 127.0.0.1 rather than localhost.
+const databaseHost = process.env.DATABASE_URL
+  ? new URL(process.env.DATABASE_URL).hostname
+  : undefined;
+const isLoopback = databaseHost != null &&
+  ['localhost', '127.0.0.1', '::1', '[::1]'].includes(databaseHost);
 
 const pool = process.env.DATABASE_URL
   ? new Pool({
       connectionString: process.env.DATABASE_URL,
-      ssl: process.env.DATABASE_URL.includes('localhost')
-        ? false
-        : { rejectUnauthorized: false },
+      ssl: isLoopback ? false : { rejectUnauthorized: false },
     })
   : new Pool({
       host: process.env.DB_HOST || 'localhost',
