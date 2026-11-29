@@ -1,4 +1,8 @@
 import { Pool } from 'pg';
+import 'dotenv/config';
+import { assertDatabaseTarget } from './databaseTarget';
+
+assertDatabaseTarget();
 
 // The standalone local PG17 Compose service uses 127.0.0.1 rather than localhost.
 const databaseHost = process.env.DATABASE_URL

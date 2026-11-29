@@ -29,4 +29,24 @@ class LocalDatabaseWorkflowTests(unittest.TestCase):
         self.assertIn('docker compose --profile local up -d postgres-dev', doc)
         self.assertIn('npm run db:migrate:local', doc)
 
+    def test_local_api_smoke_seeds_and_cleans_up_only_owned_row(self):
+        script = (ROOT / 'backend/scripts/db/smoke-local.cjs').read_text()
+        for required in ('pg_control_system()', 'system_identifier', 'course_snapshots',
+                         '/api/course-snapshots/status', '/health', 'finally',
+                         'DELETE FROM public.course_snapshots', 'docker', 'postgres-dev'):
+            self.assertIn(required, script)
+        self.assertNotIn('SUPABASE_DB_URL', script)
+        pkg = json.loads((ROOT / 'backend/package.json').read_text())
+        self.assertEqual(pkg['scripts']['db:smoke:local'], 'node scripts/db/smoke-local.cjs')
+
+    def test_development_database_guard_is_in_backend_pool(self):
+        source = (ROOT / 'backend/src/config/database.ts').read_text()
+        guard = (ROOT / 'backend/src/config/databaseTarget.ts').read_text()
+        self.assertIn('assertDatabaseTarget();', source)
+        self.assertIn("import 'dotenv/config'", source)
+        self.assertIn('SISUKAS_DB_TARGET', guard)
+        self.assertIn('DATABASE_URL', guard)
+        self.assertIn('REFUSED', guard)
+        self.assertIn("runtime !== 'development'", guard)
+
 if __name__ == '__main__': unittest.main()

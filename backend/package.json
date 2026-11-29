@@ -14,7 +14,8 @@
     "test": "vitest",
     "test:rls": "vitest tests/rls.*.test.ts",
     "bench": "vitest bench",
-    "db:migrate:local": "node scripts/db/migrate-local.cjs"
+    "db:migrate:local": "node scripts/db/migrate-local.cjs",
+    "db:smoke:local": "node scripts/db/smoke-local.cjs"
   },
   "dependencies": {
     "better-auth": "1.7.25",

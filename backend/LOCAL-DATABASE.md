@@ -59,3 +59,24 @@ but this database does not reproduce every Supabase capability.
 - Changing the image major version or deleting volumes is not an implicit
   migration step.
 - Supabase Test and Production must never be passed to this command.
+
+## Check the running backend against local data
+
+Start the backend with `npm run dev`, then in a second terminal run:
+
+```sh
+npm run db:smoke:local
+```
+
+This validates the Compose database identity and canonical journal, inserts a unique
+short-lived row into `course_snapshots`, calls the real backend's `/health` and
+`/api/course-snapshots/status` endpoints, then removes only its own row. It does
+not invoke Sisu or Supabase. Run against your **local development backend only**.
+
+In `NODE_ENV=development`, the backend refuses remote `DATABASE_URL` hosts by
+default, even if `DB_HOST` says `127.0.0.1`. To deliberately use a remote
+development database, set `SISUKAS_DB_TARGET=remote` and configure TLS; do not
+set this for routine local development. Deployments with `ENVIRONMENT=test` or
+`ENVIRONMENT=production` retain their existing connection policy. Loopback
+checks cannot distinguish local PostgreSQL from an SSH tunnel, so the local
+migration and smoke commands independently verify the Compose server identity.
