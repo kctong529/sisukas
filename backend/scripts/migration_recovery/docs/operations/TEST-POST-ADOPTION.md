@@ -1,10 +1,10 @@
 # #197 — Test journal post-adoption acceptance
 
-**Status (2026-11-30): live Test adoption completed. The automatic and independent read-only postflight both passed. Application smoke and fresh schema/security evidence remain pending.** Production is excluded entirely and `0001_provider_identity` remains tied to #218.
+**Status (2026-11-30): live Test adoption completed. The automatic and independent read-only postflight both passed. Manual Test application smoke testing was subsequently confirmed; a fresh before/after schema/security export comparison is not recorded here.** Production is excluded entirely and `0001_provider_identity` remains tied to #218.
 
 ## Recorded Test acceptance result
 
-The 2026-11-30 Test journal contains exactly two rows with timestamps `1795000000000` and `1795000001000`, matching the pinned baseline and provider-identity hashes. `verify_test_adoption.sql` passed independently after the committed transaction, confirming 12 application tables, 41 RLS policies and 11 RLS-enabled tables. This is **structural verification**, not proof of end-to-end application behavior or a full database restore.
+The 2026-11-30 Test journal contains exactly two rows with timestamps `1795000000000` and `1795000001000`, matching the pinned baseline and provider-identity hashes. `verify_test_adoption.sql` passed independently after the committed transaction, confirming 12 application tables, 41 RLS policies and 11 RLS-enabled tables. This SQL result provides **structural verification**, not a full database restore or by itself an end-to-end application test. Manual application smoke testing was separately confirmed after adoption.
 
 ## Why a separate postflight
 
@@ -18,7 +18,7 @@ This verifies *database structure and canonical history*, not application health
 
 ```bash
 python3 -m unittest discover -s backend/tests/migration_recovery -v
-bash backend/scripts/migration_recovery/test_disposable_test_post_adoption.sh
+bash backend/tests/migration_recovery/docker/test_disposable_test_post_adoption.sh
 ```
 
 The harness launches its own `postgres:17` container without host ports or persistent volumes and clears external connection variables. It intentionally commits **fixture** journal markers only in the disposable database, verifies postflight twice, compares the full application-data digest, and exercises missing-marker and hash-corruption rejection cases. It removes the container even on failure. This does not constitute a live Test adoption approval.

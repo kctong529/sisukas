@@ -42,7 +42,7 @@ Stop on failed dump integrity, out-of-scope archive schema, missing `public` sch
 ## Disposable synthetic integration test (no real backups needed)
 
 ```bash
-bash backend/scripts/migration_recovery/test_disposable_restore_rehearsal.sh
+bash backend/tests/migration_recovery/docker/test_disposable_restore_rehearsal.sh
 ```
 
 This creates scoped `.dump` archives for both simulated historical states inside PostgreSQL containers, inserts synthetic rows, and restores each archive into **another** isolated container using the same restore utility. Run this before handling any real backup archive. Docker is required and the test does not execute in CI by default.

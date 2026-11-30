@@ -6,7 +6,7 @@
 
 ```sh
 python3 -m unittest discover -s backend/tests/migration_recovery -v
-bash backend/scripts/migration_recovery/test_disposable_drizzle_continuation.sh
+bash backend/tests/migration_recovery/docker/test_disposable_drizzle_continuation.sh
 ```
 
 Requires Docker, Python 3 and internet access to install the *pinned* Drizzle ORM and pg dependencies into a disposable Node container. No PostgreSQL ports are exposed. A temporary directory is deleted after the test. The actual ORM runtime migrator is invoked, not a SQL reimplementation. If Docker cannot download images or npm packages, the test stops without modifying local or shared databases.

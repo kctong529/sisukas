@@ -8,7 +8,7 @@ FIXTURE = ROOT / 'scripts' / 'migration_recovery'
 
 class DisposableFixtureTest(unittest.TestCase):
     def test_not_using_shared_database_env(self):
-        script = (FIXTURE / 'test_disposable_baseline.sh').read_text()
+        script = (Path(__file__).resolve().parent / 'docker' / 'test_disposable_baseline.sh').read_text()
         self.assertIn('docker run --rm', script)
         self.assertIn('docker exec -i', script)
         self.assertIn('trap cleanup EXIT', script)

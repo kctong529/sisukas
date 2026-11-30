@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /** Exercise a real backend route against a uniquely seeded local PG17 row. */
 'use strict';
+
 const { spawnSync } = require('node:child_process');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
@@ -21,12 +22,14 @@ if (target.protocol !== 'http:' || !['localhost', '127.0.0.1', '[::1]'].includes
   console.error('REFUSED: smoke test requires a loopback HTTP backend URL');
   process.exit(2);
 }
+
 function docker(args) {
   const run = spawnSync('docker', ['compose', '-f', compose, '--profile', 'local', ...args],
     { cwd: root, encoding: 'utf8' });
   if (run.error || run.status !== 0) throw new Error(run.error?.message || run.stderr?.trim() || 'docker compose failed');
   return run.stdout.trim();
 }
+
 async function main() {
   const container = docker(['ps', '-q', 'postgres-dev']);
   if (!container) throw new Error('Local PostgreSQL is not running');
@@ -39,6 +42,7 @@ async function main() {
 
   const client = new Client(connection);
   await client.connect();
+  // The uniquely named record is the only data the smoke test may delete.
   const code = `CS-SMOKE-${randomUUID().replace(/-/g, '').slice(0, 20).toUpperCase()}`;
   try {
     const check = (await client.query(`SELECT current_database() AS database, current_user AS role,
@@ -69,8 +73,13 @@ async function main() {
       throw new Error(`Backend did not read the seeded local row: ${JSON.stringify(data)}`);
     console.log('PASS: backend health and course-snapshot API read seeded local PG17 data');
   } finally {
+    // Keep cleanup scoped to the row created by this invocation.
     try { await client.query('DELETE FROM public.course_snapshots WHERE course_code = $1 AND course_id = $2', [code, 'smoke-local']); }
     finally { await client.end(); }
   }
 }
-main().catch(e => { console.error(`FAIL: local backend smoke: ${e.message}`); process.exitCode = 1; });
+
+main().catch(error => {
+  console.error(`FAIL: local backend smoke: ${error.message}`);
+  process.exitCode = 1;
+});

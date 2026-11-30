@@ -28,7 +28,7 @@ class ContinuationFixtureTest(unittest.TestCase):
                 module.prepare(baseline, index, root / 'migrations')
 
     def test_harness_is_docker_only(self):
-        shell = (HERE / 'test_disposable_drizzle_continuation.sh').read_text()
+        shell = (Path(__file__).resolve().parent / 'docker' / 'test_disposable_drizzle_continuation.sh').read_text()
         for required in ('--network "container:$container"', 'node:22-bookworm', 'postgres:17',
                          'trap cleanup EXIT', 'test_disposable_drizzle_continuation',
                          'Negative test: future watermark'):
@@ -45,7 +45,7 @@ class ContinuationFixtureTest(unittest.TestCase):
 
     def test_dependency_verification_uses_public_npm_interface(self):
         shell = (
-            HERE / 'test_disposable_drizzle_continuation.sh'
+            Path(__file__).resolve().parent / 'docker' / 'test_disposable_drizzle_continuation.sh'
         ).read_text()
 
         self.assertIn(

@@ -36,7 +36,7 @@ class TestRollbackPreview(unittest.TestCase):
         self.assertIn('Database identity mismatch', sql)
 
     def test_disposable_harness_no_remote_connection(self):
-        shell = (FIXTURE / 'test_disposable_test_rollback_preview.sh').read_text()
+        shell = (Path(__file__).resolve().parent / 'docker' / 'test_disposable_test_rollback_preview.sh').read_text()
         self.assertIn('postgres:17', shell)
         self.assertIn('docker run', shell)
         self.assertNotIn('--publish', shell)

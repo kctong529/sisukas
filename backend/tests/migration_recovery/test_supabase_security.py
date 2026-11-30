@@ -26,7 +26,7 @@ class SupabaseSecurityTest(unittest.TestCase):
         self.assertIn('verification deny-all', sql)
 
     def test_harness_has_no_external_db_urls_or_ports(self):
-        sh = (FIXTURE/'test_disposable_supabase_security.sh').read_text()
+        sh = (Path(__file__).resolve().parent / 'docker' / 'test_disposable_supabase_security.sh').read_text()
         self.assertIn('postgres:17', sh)
         self.assertIn('unset DATABASE_URL DIRECT_URL', sh)
         self.assertIn('docker exec -i "$container" psql', sh)

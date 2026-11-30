@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 [[ $# -eq 0 ]] || { echo 'Usage: test_disposable_drizzle_continuation.sh' >&2; exit 2; }
 command -v docker >/dev/null || { echo 'Docker required' >&2; exit 2; }
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
 fixture="$root/backend/scripts/migration_recovery"
 reference="$fixture/reference/production_pre0006.sql"
 migration="$root/backend/drizzle/sql/0006_account_provider_identity_unique.sql"

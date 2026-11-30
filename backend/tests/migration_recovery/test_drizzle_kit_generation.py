@@ -7,14 +7,14 @@ BACKEND=Path(__file__).resolve().parents[2]
 RECOVERY=BACKEND/'scripts/migration_recovery'
 class SnapshotGenerationTest(unittest.TestCase):
     def test_is_disposable_and_does_not_use_database(self):
-        shell=(RECOVERY/'test_disposable_drizzle_kit_generate.sh').read_text()
+        shell=(Path(__file__).resolve().parent / 'docker' / 'test_disposable_drizzle_kit_generate.sh').read_text()
         self.assertIn('unset DATABASE_URL',shell)
         self.assertIn('mktemp -d',shell)
         self.assertIn('node:22-bookworm',shell)
         self.assertNotIn('db:migrate',shell)
         self.assertNotIn('drizzle-kit push',shell)
     def test_generates_noop_and_additive_probe(self):
-        shell=(RECOVERY/'test_disposable_drizzle_kit_generate.sh').read_text()
+        shell=(Path(__file__).resolve().parent / 'docker' / 'test_disposable_drizzle_kit_generate.sh').read_text()
         self.assertIn('drizzle-kit generate',shell)
         self.assertIn('sisukas_197_generation_probe',shell)
         self.assertIn('Unexpected destructive or unrelated',shell)

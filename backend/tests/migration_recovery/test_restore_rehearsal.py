@@ -27,7 +27,7 @@ class RestoreRehearsalTest(unittest.TestCase):
         self.assertIn('BEGIN READ ONLY;', self.script)
 
     def test_synthetic_restore_harness(self):
-        shell = (ROOT / 'test_disposable_restore_rehearsal.sh').read_text()
+        shell = (Path(__file__).resolve().parent / 'docker' / 'test_disposable_restore_rehearsal.sh').read_text()
         self.assertIn('pg_dump -U postgres -d postgres -Fc', shell)
         self.assertIn('rehearse_local_restore.sh', shell)
         self.assertIn('postgres:17', shell)

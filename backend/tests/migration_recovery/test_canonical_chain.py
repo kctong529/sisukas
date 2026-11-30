@@ -56,7 +56,7 @@ class CanonicalChainTest(unittest.TestCase):
         self.assertNotIn('0001_illegal_the_fallen', (CANONICAL/'meta/_journal.json').read_text())
 
     def test_disposable_harness_is_isolated_and_preserves_data(self):
-        shell=(RECOVERY/'test_disposable_canonical.sh').read_text()
+        shell=(Path(__file__).resolve().parent / 'docker' / 'test_disposable_canonical.sh').read_text()
         js=(RECOVERY/'verify_canonical.cjs').read_text()
         self.assertIn('docker run -d',shell)
         self.assertIn('unset DATABASE_URL',shell)

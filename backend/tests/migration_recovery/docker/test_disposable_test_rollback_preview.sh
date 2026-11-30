@@ -2,7 +2,7 @@
 # Disposable-only integration verification of the rollback-only Test SQL.
 set -Eeuo pipefail
 [[ $# -eq 0 ]] || { echo 'No arguments accepted' >&2; exit 2; }
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
 fixture="$root/backend/scripts/migration_recovery"
 migrations="$root/backend/drizzle/migrations"
 command -v docker >/dev/null || { echo 'Docker required' >&2; exit 2; }

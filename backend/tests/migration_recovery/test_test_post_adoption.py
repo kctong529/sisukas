@@ -28,7 +28,7 @@ class TestPostAdoption(unittest.TestCase):
         self.assertIn('rls_rows <> 11', sql)
 
     def test_disposable_harness_is_isolated_and_tests_corruption(self):
-        sh = (FIXTURE / 'test_disposable_test_post_adoption.sh').read_text()
+        sh = (Path(__file__).resolve().parent / 'docker' / 'test_disposable_test_post_adoption.sh').read_text()
         self.assertIn('postgres:17', sh)
         self.assertIn('docker run', sh)
         self.assertIn('unset DATABASE_URL', sh)

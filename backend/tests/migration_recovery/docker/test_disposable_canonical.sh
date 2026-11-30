@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 [[ $# -eq 0 ]] || { echo 'Usage: test_disposable_canonical.sh' >&2; exit 2; }
 command -v docker >/dev/null || { echo 'Docker is required' >&2; exit 2; }
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
 fixture="$root/backend/scripts/migration_recovery"
 migrations="$root/backend/drizzle/migrations"
 work="$(mktemp -d)"

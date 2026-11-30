@@ -8,7 +8,7 @@
 - **Reviewed SQL SHA-256:** `500d719e440f9026f01eb6c00ed4e4f896999eb88c19e3571bb4a03667239df1`.
 - **Result:** `COMMIT` succeeded; exactly two pinned canonical journal rows created; independent postflight passed (12 tables, 41 policies, 11 RLS tables). No application migration DDL was replayed.
 - **Backup exception:** Scoped archive restored and rehearsed; broader manual archive checksum and TOC verified but full recovery not restore-tested. Exception explicitly accepted for the Test change.
-- **Outstanding:** Record post-commit application smoke and post-adoption schema/security comparisons. Production remains unchanged and #218 independently gated.
+- **Outstanding:** A fresh before/after schema/security export comparison is not recorded here. Post-commit backend health and manual Test application smoke were subsequently confirmed. Production remains unchanged and #218 independently gated.
 
 ## What the SQL changes
 
@@ -20,7 +20,7 @@ Identity checks against database/role/server address are **not sufficient proof 
 
 ```bash
 python3 -m unittest discover -s backend/tests/migration_recovery -v
-bash backend/scripts/migration_recovery/test_disposable_test_commit.sh
+bash backend/tests/migration_recovery/docker/test_disposable_test_commit.sh
 ```
 
 The Docker integration test operates with a disposable PostgreSQL 17 container without persistent volumes or host port exposure. It runs the actual committing SQL **only there**, rejects wrong approval and database identity, verifies postflight and public-data fingerprints, and rejects a second adoption attempt.

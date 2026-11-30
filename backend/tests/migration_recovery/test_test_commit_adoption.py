@@ -28,7 +28,7 @@ class TestCommitAdoption(unittest.TestCase):
         self.assertIn('COMMIT_SISUKAS_197_TEST_ONLY', sql)
 
     def test_harness_is_disposable(self):
-        script = (FIXTURE / 'test_disposable_test_commit.sh').read_text()
+        script = (Path(__file__).resolve().parent / 'docker' / 'test_disposable_test_commit.sh').read_text()
         self.assertIn('postgres:17', script)
         self.assertIn('docker run', script)
         self.assertIn('unset DATABASE_URL', script)

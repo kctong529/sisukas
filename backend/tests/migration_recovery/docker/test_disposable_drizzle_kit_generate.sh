@@ -6,7 +6,7 @@ export_snapshots=0
 [[ $# -eq 0 ]] || export_snapshots=1
 command -v docker >/dev/null || { echo 'Docker is required' >&2; exit 2; }
 command -v python3 >/dev/null || { echo 'Python 3 is required' >&2; exit 2; }
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
 recovery="$root/backend/scripts/migration_recovery"
 canonical="$root/backend/drizzle/migrations"
 schema="$root/backend/src/db/schema.ts"

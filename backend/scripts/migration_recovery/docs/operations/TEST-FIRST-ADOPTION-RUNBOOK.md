@@ -6,7 +6,7 @@
 
 The approved one-time Test journal transaction ran from Git commit `7665d40ea03c2553779d09a5209a540aee4a07c4` with `commit_test_adoption.sql` SHA-256 `500d719e440f9026f01eb6c00ed4e4f896999eb88c19e3571bb4a03667239df1`. It committed exactly the two canonical markers (`1795000000000` and `1795000001000`) without replaying application DDL. The built-in postflight and an independent `verify_test_adoption.sql` run both passed. The committing SQL is **single-use** and must not be rerun against the adopted Test journal.
 
-The earlier Test `public` archive was restored and adoption-rehearsed, and the offline evidence review and live rollback-only preview passed. A broader manual Test archive was checksummed and inspected but not fully restored; that limitation was explicitly accepted for the Test-only operation. Application smoke testing and fresh post-adoption schema/security comparison still need to be recorded. The commands below document the original *pre-adoption* workflow, not a new task list for Test.
+The earlier Test `public` archive was restored and adoption-rehearsed, and the offline evidence review and live rollback-only preview passed. A broader manual Test archive was checksummed and inspected but not fully restored; that limitation was explicitly accepted for the Test-only operation. Manual Test application smoke testing was subsequently confirmed; a fresh post-adoption schema/security export comparison is not recorded here. The commands below document the original *pre-adoption* workflow, not a new task list for Test.
 
 ## Safety prerequisites
 

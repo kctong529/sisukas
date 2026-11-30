@@ -6,7 +6,7 @@ Run from the repository root:
 
 ```sh
 python3 -m unittest discover -s backend/tests/migration_recovery -v
-bash backend/scripts/migration_recovery/test_disposable_drizzle_kit_generate.sh
+bash backend/tests/migration_recovery/docker/test_disposable_drizzle_kit_generate.sh
 ```
 
 This Docker-only, **database-free** harness installs exactly `drizzle-kit@0.31.8` and `drizzle-orm@0.45.4` into a temporary workspace. It generates an initial ORM snapshot from `src/db/schema.ts`, constructs staged snapshots for the canonical pre-0006 and post-0006 migrations, and checks:

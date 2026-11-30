@@ -12,7 +12,7 @@ Even an uncommitted DDL transaction obtains locks and can briefly affect a live 
 
 ```bash
 python3 -m unittest discover -s backend/tests/migration_recovery -v
-bash backend/scripts/migration_recovery/test_disposable_test_rollback_preview.sh
+bash backend/tests/migration_recovery/docker/test_disposable_test_rollback_preview.sh
 ```
 
 The disposable harness creates a fresh `postgres:17` container without host ports or persistent volumes. It applies the canonical baseline and provider index, verifies the Test state, runs the preview, checks that the original state remains, and verifies rejection of incorrect identity, incorrect token, and an existing journal.

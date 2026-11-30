@@ -41,7 +41,7 @@ class RestoredAdoptionTest(unittest.TestCase):
         self.assertIn('ORDER BY c.relname', digest)
 
     def test_synthetic_scenarios_and_rehearsal_documented(self):
-        sh = (ROOT / 'test_disposable_restored_adoption.sh').read_text()
+        sh = (Path(__file__).resolve().parent / 'docker' / 'test_disposable_restored_adoption.sh').read_text()
         doc = (ROOT / 'docs/operations/RESTORED-ADOPTION.md').read_text()
         for state in ('production_pre0006', 'test_post0006'):
             self.assertIn(state, sh)

@@ -13,7 +13,7 @@ From the application repo root:
 
 ```sh
 python3 -m unittest discover -s backend/tests/migration_recovery -v
-bash backend/scripts/migration_recovery/test_disposable_baseline.sh \
+bash backend/tests/migration_recovery/docker/test_disposable_baseline.sh \
   "$HOME/sisukas-197-investigation/comparison/production-baseline-CANDIDATE.sql"
 ```
 

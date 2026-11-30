@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 [[ $# -eq 1 && "$1" = /* && -f "$1" ]] || { echo "Usage: $0 /absolute/path/to/production-baseline-CANDIDATE.sql" >&2; exit 2; }
 candidate="$1"
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
 fixture="$root/backend/scripts/migration_recovery"
 migration="$root/backend/drizzle/sql/0006_account_provider_identity_unique.sql"
 command -v docker >/dev/null || { echo 'Docker not found' >&2; exit 2; }

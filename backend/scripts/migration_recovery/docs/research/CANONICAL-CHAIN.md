@@ -14,7 +14,7 @@
 
 ```sh
 python3 -m unittest discover -s backend/tests/migration_recovery -v
-bash backend/scripts/migration_recovery/test_disposable_canonical.sh
+bash backend/tests/migration_recovery/docker/test_disposable_canonical.sh
 ```
 
 This test provisions a clean disposable database, then Production-like and Test-like databases. It inserts synthetic users, provider accounts, plans, course grades, study-group visibility, and occurrence overrides, captures their row-level fingerprints, runs the actual `drizzle-orm@0.45.4` migrator twice, and asserts fingerprints are unchanged. The production-style fixture preserves the old historical 0000 journal entry. Test-style fixture creates new canonical adoption markers only after verifying the schema state.

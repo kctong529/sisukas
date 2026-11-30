@@ -8,8 +8,8 @@ from pathlib import Path
 
 BACKEND = Path(__file__).resolve().parents[2]
 CANONICAL = BACKEND / 'drizzle/migrations'
-HISTORY = BACKEND / 'scripts/migration_recovery/migration_history.cjs'
-GUARD = BACKEND / 'scripts/migration_recovery/guard_db.cjs'
+HISTORY = BACKEND / 'scripts/db/migration_history.cjs'
+GUARD = BACKEND / 'scripts/db/guard_db.cjs'
 
 class AppendOnlyWorkflow(unittest.TestCase):
     def run_history(self, directory):
@@ -82,9 +82,11 @@ for(const bad of [[{stamp:'10',hash:'bad'},{stamp:'20',hash:'bb'}],
         self.assertIn('refuse-production',scripts['db:migrate:prod'])
         source=(BACKEND/'scripts/db/remote-test.cjs').read_text()
         for term in ('SISUKAS_TEST_REVIEWED_SQL_SHA256','SISUKAS_TEST_BACKUP_SHA256',
-                     'SISUKAS_TEST_MIGRATION_APPROVAL','rejectUnauthorized:true',
+                     'SISUKAS_TEST_MIGRATION_APPROVAL',
                      'pending.length !== 1'):
             self.assertIn(term,source)
+        # Whitespace-only formatting must not break the TLS safety assertion.
+        self.assertRegex(source, r'rejectUnauthorized\s*:\s*true')
         for p in (GUARD,HISTORY,BACKEND/'scripts/db/remote-test.cjs'):
             self.assertEqual(subprocess.run(['node','--check',str(p)],capture_output=True).returncode,0)
 

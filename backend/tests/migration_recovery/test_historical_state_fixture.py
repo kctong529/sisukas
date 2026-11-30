@@ -17,7 +17,7 @@ class HistoricalStateFixtureTest(unittest.TestCase):
             self.assertNotIn(forbidden, sql)
 
     def test_harness_has_no_external_db_connections(self):
-        shell = (ROOT / 'test_disposable_historical_states.sh').read_text()
+        shell = (Path(__file__).resolve().parent / 'docker' / 'test_disposable_historical_states.sh').read_text()
         self.assertIn('docker run -d --name', shell)
         self.assertIn('trap cleanup EXIT', shell)
         self.assertIn('expect_rejection test_post0006', shell)

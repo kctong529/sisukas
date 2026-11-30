@@ -10,7 +10,7 @@ usage() {
 [[ $# -eq 1 ]] || usage
 candidate="$1"
 [[ "$candidate" = /* && -f "$candidate" ]] || usage
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
 fixture="$root/backend/scripts/migration_recovery"
 migration="$root/backend/drizzle/sql/0006_account_provider_identity_unique.sql"
 [[ -f "$migration" ]] || { echo 'Missing 0006 SQL' >&2; exit 2; }

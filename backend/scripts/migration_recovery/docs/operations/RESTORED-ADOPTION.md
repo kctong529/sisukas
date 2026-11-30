@@ -15,7 +15,7 @@ From the repository root:
 
 ```bash
 python3 -m unittest discover -s backend/tests/migration_recovery -v
-bash backend/scripts/migration_recovery/test_disposable_restored_adoption.sh
+bash backend/tests/migration_recovery/docker/test_disposable_restored_adoption.sh
 ```
 
 ## Rehearse locally stored real backups

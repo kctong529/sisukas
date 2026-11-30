@@ -17,8 +17,8 @@ class ContributorWorkflowTests(unittest.TestCase):
         self.assertIn('guard_db.cjs migrate', scripts['db:migrate'])
         self.assertIn('guard_db.cjs push', scripts['db:push'])
         self.assertIn('documentation suite', (BACKEND / 'README.md').read_text())
-        guide = (BACKEND / 'DATABASE.md').read_text()
-        self.assertIn('npm run db:generate', guide)
+        guide = (BACKEND / 'README.md').read_text()
+        self.assertIn('Database migrations', guide)
         self.assertIn('Production', guide)
 
     def test_check_does_not_connect_to_database(self):
@@ -41,8 +41,8 @@ class ContributorWorkflowTests(unittest.TestCase):
         self.assertIn('docs/research/', index)
 
     def test_shell_syntax(self):
-        for file in ('check.sh', 'test_disposable_smoke.sh'):
-            result = subprocess.run(['bash','-n',str(RECOVERY / file)], capture_output=True, text=True)
+        for path in [RECOVERY / 'check.sh', *sorted((BACKEND / 'tests/migration_recovery/docker').glob('test_disposable_*.sh'))]:
+            result = subprocess.run(['bash','-n',str(path)], capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
 
 

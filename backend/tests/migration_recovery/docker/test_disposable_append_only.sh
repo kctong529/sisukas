@@ -2,21 +2,21 @@
 # Real Drizzle Kit continuation test: 0002, 0003, custom SQL, fresh PG17 apply and rerun.
 set -Eeuo pipefail
 command -v docker >/dev/null || { echo 'Docker required' >&2; exit 2; }
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
 backend="$root/backend"
 work="$(mktemp -d)"
 container="sisukas197-append-$$"
 cleanup() { docker rm -f "$container" >/dev/null 2>&1 || true; rm -rf "$work"; }
 trap cleanup EXIT
 unset DATABASE_URL DIRECT_URL SUPABASE_DB_URL PGHOST PGPORT PGUSER PGPASSWORD PGDATABASE
-mkdir -p "$work/backend/src/db" "$work/backend/scripts/migration_recovery"
+mkdir -p "$work/backend/src/db" "$work/backend/scripts/db"
 cp "$backend/src/db/schema.ts" "$work/backend/src/db/schema.ts"
 cp "$backend/drizzle.config.cjs" "$work/backend/drizzle.config.cjs"
-cp "$backend/scripts/migration_recovery/guard_db.cjs" "$work/backend/scripts/migration_recovery/guard_db.cjs"
-cp "$backend/scripts/migration_recovery/migration_history.cjs" "$work/backend/scripts/migration_recovery/migration_history.cjs"
+cp "$backend/scripts/db/guard_db.cjs" "$work/backend/scripts/db/guard_db.cjs"
+cp "$backend/scripts/db/migration_history.cjs" "$work/backend/scripts/db/migration_history.cjs"
 cp -R "$backend/drizzle" "$work/backend/drizzle"
 cat > "$work/backend/package.json" <<'JSON'
-{"name":"sisukas-append-probe","private":true,"version":"0.0.0","scripts":{"db:generate":"node scripts/migration_recovery/guard_db.cjs generate","db:migrate":"node scripts/migration_recovery/guard_db.cjs migrate","db:generate:custom":"node scripts/migration_recovery/guard_db.cjs generate-custom"},"dependencies":{"drizzle-orm":"0.45.4","drizzle-kit":"0.31.8","pg":"8.16.3"}}
+{"name":"sisukas-append-probe","private":true,"version":"0.0.0","scripts":{"db:generate":"node scripts/db/guard_db.cjs generate","db:migrate":"node scripts/db/guard_db.cjs migrate","db:generate:custom":"node scripts/db/guard_db.cjs generate-custom"},"dependencies":{"drizzle-orm":"0.45.4","drizzle-kit":"0.31.8","pg":"8.16.3"}}
 JSON
 docker run -d --name "$container" -e POSTGRES_PASSWORD=disposable-only postgres:17 >/dev/null
 for i in $(seq 1 40); do
