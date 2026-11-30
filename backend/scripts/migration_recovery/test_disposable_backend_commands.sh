@@ -17,6 +17,7 @@ mkdir -p "$work/backend/src/db" "$work/backend/scripts/migration_recovery"
 cp "$backend/src/db/schema.ts" "$work/backend/src/db/schema.ts"
 cp "$backend/drizzle.config.cjs" "$work/backend/drizzle.config.cjs"
 cp "$backend/scripts/migration_recovery/guard_db.cjs" "$work/backend/scripts/migration_recovery/guard_db.cjs"
+cp "$backend/scripts/migration_recovery/migration_history.cjs" "$work/backend/scripts/migration_recovery/migration_history.cjs"
 cp -R "$backend/drizzle" "$work/backend/drizzle"
 cat > "$work/backend/package.json" <<'JSON'
 {"name":"sisukas-197-command-probe","private":true,"version":"0.0.0","scripts":{"db:generate":"node scripts/migration_recovery/guard_db.cjs generate","db:migrate":"node scripts/migration_recovery/guard_db.cjs migrate","db:push":"node scripts/migration_recovery/guard_db.cjs push"},"dependencies":{"drizzle-orm":"0.45.4","drizzle-kit":"0.31.8","pg":"8.16.3"}}

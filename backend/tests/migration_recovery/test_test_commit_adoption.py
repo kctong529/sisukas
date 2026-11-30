@@ -39,7 +39,7 @@ class TestCommitAdoption(unittest.TestCase):
 
     def test_documented_live_guard(self):
         text = (FIXTURE / 'docs/operations/TEST-COMMIT-ADOPTION.md').read_text()
-        self.assertIn('NOT authorization', text)
+        self.assertIn('not a substitute for', text)
         self.assertIn('full', text)
         self.assertIn('PITR', text)
         self.assertIn('ambiguous', text)

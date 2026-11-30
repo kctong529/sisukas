@@ -4,6 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../../.."
 for script in \
   test_disposable_backend_commands.sh \
+  test_disposable_append_only.sh \
   test_disposable_canonical.sh \
   test_disposable_supabase_security.sh \
   test_disposable_test_commit.sh; do

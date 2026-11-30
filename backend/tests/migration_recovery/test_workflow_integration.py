@@ -11,7 +11,8 @@ class WorkflowIntegrationTest(unittest.TestCase):
         self.assertIn("mode === 'push'",guard)
         self.assertIn('SISUKAS_DISPOSABLE_DB',guard)
         self.assertIn('localhost',guard)
-        self.assertIn('0001_snapshot.json',guard)
+        self.assertIn('migration_history.cjs',guard)
+        self.assertIn('manifest.migrations.length !== 2', (ROOT/'scripts/migration_recovery/migration_history.cjs').read_text())
         self.assertIn("mode === 'studio'",guard)
     def test_canonical_config_is_separate(self):
         config=(ROOT/'drizzle.config.cjs').read_text()

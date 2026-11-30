@@ -15,7 +15,16 @@
     "test:rls": "vitest tests/rls.*.test.ts",
     "bench": "vitest bench",
     "db:migrate:local": "node scripts/db/migrate-local.cjs",
-    "db:smoke:local": "node scripts/db/smoke-local.cjs"
+    "db:smoke:local": "node scripts/db/smoke-local.cjs",
+    "db:generate:custom": "node scripts/migration_recovery/guard_db.cjs generate-custom",
+    "db:preflight:test": "node scripts/db/remote-test.cjs plan",
+    "db:migrate:test:dry-run": "node scripts/db/remote-test.cjs plan",
+    "db:migrate:test": "node scripts/db/remote-test.cjs apply",
+    "db:verify:test": "node scripts/db/remote-test.cjs verify",
+    "db:migrate:prod": "node scripts/db/remote-test.cjs refuse-production",
+    "db:preflight:prod": "node scripts/db/remote-test.cjs refuse-production",
+    "db:migrate:prod:dry-run": "node scripts/db/remote-test.cjs refuse-production",
+    "db:verify:prod": "node scripts/db/remote-test.cjs refuse-production"
   },
   "dependencies": {
     "better-auth": "1.7.25",

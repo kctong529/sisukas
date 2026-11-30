@@ -39,6 +39,6 @@ class TestPostAdoption(unittest.TestCase):
 
     def test_runbook_requires_separate_live_approval(self):
         doc = (FIXTURE / 'docs/operations/TEST-POST-ADOPTION.md').read_text()
-        self.assertIn('does not authorize', doc)
+        self.assertIn('not** a substitute for', doc)
         self.assertIn('independently verify', doc)
         self.assertIn('read-only postflight', doc)

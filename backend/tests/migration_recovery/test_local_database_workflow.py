@@ -26,6 +26,7 @@ class LocalDatabaseWorkflowTests(unittest.TestCase):
     def test_npm_and_local_instructions(self):
         pkg = json.loads((ROOT / 'backend/package.json').read_text())
         self.assertEqual(pkg['scripts']['db:migrate:local'], 'node scripts/db/migrate-local.cjs')
+        self.assertIn('documentation suite', (ROOT / 'backend/README.md').read_text())
         doc = (ROOT / 'backend/LOCAL-DATABASE.md').read_text()
         self.assertIn('docker compose --profile local up -d postgres-dev', doc)
         self.assertIn('npm run db:migrate:local', doc)

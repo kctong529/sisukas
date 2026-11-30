@@ -1,6 +1,6 @@
 # Database migrations and #197 recovery
 
-**Start with [the backend database guide](../../DATABASE.md).** Most contributors should not run anything in this folder directly.
+**Start with [backend/README.md](../../README.md) and the [documentation suite database guide](https://docs.sisukas.eu/dev-guide/database-operations/).** Most contributors should not run anything in this folder directly.
 
 ## Permanent interfaces
 
@@ -12,7 +12,9 @@
 | Apply canonical migrations to explicitly disposable PostgreSQL only | `npm run db:migrate` (requires special disposable env; see database guide) |
 | Run disposable integration smoke checks | `npm run db:test:docker` |
 
-The schema (`src/db/schema.ts`) and canonical migrations (`drizzle/migrations/`) are the normal contributor-facing files. `db:push` and `db:studio` are disabled. Normal scripts **cannot** migrate shared Test or Production databases. The persistent local Compose workflow is documented in [LOCAL-DATABASE.md](../../LOCAL-DATABASE.md).
+For custom SQL use `npm run db:generate:custom -- <name>`. Test preflight/preview/approval steps are in the documentation suite database operations guide.
+
+The schema (`src/db/schema.ts`) and canonical migrations (`drizzle/migrations/`) are the normal contributor-facing files. `db:push` and `db:studio` are disabled. Only the separately approved `db:migrate:test` operator workflow may migrate shared Test; Production remains blocked. The persistent local Compose workflow is documented in [LOCAL-DATABASE.md](../../LOCAL-DATABASE.md).
 
 ## Current shared-database state (2026-11-30)
 

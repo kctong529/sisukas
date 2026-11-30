@@ -2,33 +2,21 @@
 /** #197: intentionally no shared-database migration or push from npm scripts. */
 const fs = require('node:fs');
 const path = require('node:path');
-const crypto = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const { URL } = require('node:url');
 const backend = path.resolve(__dirname, '../..');
 const canonical = path.join(backend, 'drizzle/migrations');
 function fail(message) { console.error(`REFUSED (#197): ${message}`); process.exit(2); }
 const mode = process.argv[2];
-if (!['generate', 'migrate', 'push', 'studio'].includes(mode) || process.argv.length !== 3)
-  fail('Use npm run db:generate or db:migrate; no arbitrary arguments supported');
+const custom = mode === 'generate-custom';
+const customName = process.argv[3];
+if (!['generate', 'generate-custom', 'migrate', 'push', 'studio'].includes(mode) ||
+    (custom ? process.argv.length !== 4 || !/^[a-z][a-z0-9_-]{1,63}$/.test(customName) : process.argv.length !== 3))
+  fail('Use db:generate, db:generate:custom -- <safe-name>, or guarded db:migrate');
 if (mode === 'push' || mode === 'studio') fail(`${mode} is disabled in the shared-database recovery workflow`);
-const journal = JSON.parse(fs.readFileSync(path.join(canonical, 'meta/_journal.json'),'utf8'));
-const manifest = JSON.parse(fs.readFileSync(path.join(canonical, 'baseline-manifest.json'),'utf8'));
-if (journal.entries.length !== 2 || manifest.migrations.length !== 2 ||
-    journal.entries.some((e,i) => e.tag !== manifest.migrations[i].tag || e.when !== manifest.migrations[i].when))
-  fail('Unexpected canonical baseline journal');
-for (const item of manifest.migrations) {
-  const actual = crypto.createHash('sha256').update(fs.readFileSync(path.join(canonical, `${item.tag}.sql`))).digest('hex');
-  if (actual !== item.sha256) fail(`Canonical SQL checksum mismatch for ${item.tag}`);
-}
-for (const number of ['0000','0001']) {
-  const file = path.join(canonical, `meta/${number}_snapshot.json`);
-  if (!fs.existsSync(file)) fail(`Missing reviewed ${number} snapshot. Run snapshot export/validation first`);
-}
-const pre = JSON.parse(fs.readFileSync(path.join(canonical,'meta/0000_snapshot.json'),'utf8'));
-const post = JSON.parse(fs.readFileSync(path.join(canonical,'meta/0001_snapshot.json'),'utf8'));
-if (pre.version !== '7' || post.version !== '7' || pre.dialect !== 'postgresql' || post.dialect !== 'postgresql' || post.prevId !== pre.id)
-  fail('Canonical snapshot version/linkage mismatch');
+let previousHistory;
+try { previousHistory = require('./migration_history.cjs').loadHistory(canonical); }
+catch (error) { fail(error.message); }
 if (mode === 'migrate') {
   if (process.env.SISUKAS_DISPOSABLE_DB !== '1') fail('Live migration disabled. Disposable-only SISUKAS_DISPOSABLE_DB=1 required');
   if (!process.env.DATABASE_URL) fail('Explicit disposable DATABASE_URL required');
@@ -46,11 +34,28 @@ if (mode === 'migrate') {
 const bin = path.join(backend, 'node_modules/drizzle-kit/bin.cjs');
 if (!fs.existsSync(bin)) fail('Run npm install in backend before migration commands');
 const env = { ...process.env };
-if (mode === 'generate') {
+if (mode === 'generate' || custom) {
   for (const key of ['DATABASE_URL','DIRECT_URL','SUPABASE_DB_URL']) delete env[key];
 }
-const result = spawnSync(process.execPath,[bin,mode,'--config=drizzle.config.cjs'],{
+const result = spawnSync(process.execPath,[bin,custom ? 'generate' : mode,'--config=drizzle.config.cjs', ...(custom ? ['--custom', `--name=${customName}`] : [])],{
   cwd:backend, env, stdio:'inherit'
 });
 if (result.error) fail(result.error.message);
-process.exit(result.status ?? 1);
+if (result.error || result.status !== 0) process.exit(result.status ?? 1);
+if (mode === 'generate' || custom) {
+  // The immutable recovered baseline sets search_path to '' at session scope.
+  // Drizzle Kit emits unqualified CREATE TABLE statements for pgTable().
+  // Prefix only newly generated migrations so fresh bootstraps and upgrades
+  // work in one migrator invocation; never alter already applied SQL.
+  const journal = JSON.parse(fs.readFileSync(path.join(canonical, 'meta/_journal.json'), 'utf8'));
+  for (const entry of journal.entries.slice(previousHistory.length)) {
+    const file = path.join(canonical, `${entry.tag}.sql`);
+    const sql = fs.readFileSync(file, 'utf8');
+    const prefix = 'SET search_path TO public;\n--> statement-breakpoint\n';
+    if (!sql.startsWith(prefix)) fs.writeFileSync(file, prefix + sql);
+    console.log(`Normalized search_path for new migration: ${entry.tag}`);
+  }
+  try { require('./migration_history.cjs').loadHistory(canonical); }
+  catch (error) { fail(error.message); }
+}
+process.exit(0);

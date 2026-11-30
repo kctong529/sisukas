@@ -16,6 +16,7 @@ class ContributorWorkflowTests(unittest.TestCase):
         self.assertIn('db:test:docker', scripts)
         self.assertIn('guard_db.cjs migrate', scripts['db:migrate'])
         self.assertIn('guard_db.cjs push', scripts['db:push'])
+        self.assertIn('documentation suite', (BACKEND / 'README.md').read_text())
         guide = (BACKEND / 'DATABASE.md').read_text()
         self.assertIn('npm run db:generate', guide)
         self.assertIn('Production', guide)
