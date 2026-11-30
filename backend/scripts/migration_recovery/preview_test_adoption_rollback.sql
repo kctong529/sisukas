@@ -41,7 +41,7 @@ BEGIN
     END IF;
     IF current_database() <> current_setting('sisukas197.expected_database')
        OR current_user <> current_setting('sisukas197.expected_role')
-       OR coalesce(inet_server_addr()::text, 'local_socket') <> current_setting('sisukas197.expected_server_address') THEN
+       OR coalesce(host(inet_server_addr()), 'local_socket') <> current_setting('sisukas197.expected_server_address') THEN
         RAISE EXCEPTION 'Database identity mismatch; refusing #197 rollback preview';
     END IF;
     IF current_setting('server_version_num')::integer / 10000 <> 17 THEN
