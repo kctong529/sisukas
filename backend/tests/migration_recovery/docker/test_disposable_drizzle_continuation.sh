@@ -29,12 +29,12 @@ cat > "$work/node/package.json" <<'JSON'
 JSON
 cp "$fixture/verify_continuation.cjs" "$work/node/verify_continuation.cjs"
 # Fetch/install in disposable directory; never reads repository secrets or environment files.
-docker run --rm --network "container:$container" \
+docker run --rm --user "$(id -u):$(id -g)" --network "container:$container" \
   -v "$work/node:/work" \
-  -w /work node:22-bookworm \
+  -w /work -e npm_config_cache=/work/.npm node:22-bookworm \
   sh -c 'npm install --ignore-scripts --no-audit --no-fund --save-exact >/dev/null && npm ls drizzle-orm drizzle-kit pg --depth=0'
 node_run() {
-  docker run --rm --network "container:$container" \
+  docker run --rm --user "$(id -u):$(id -g)" --network "container:$container" \
     -v "$work/node:/work" -v "$work/migrations:/migrations:ro" \
     -w /work node:22-bookworm node verify_continuation.cjs "$1" /migrations
 }

@@ -27,7 +27,7 @@ docker exec "$container" pg_isready -U postgres -d postgres >/dev/null
 # Fresh PG17 needs Supabase-compatible auth schema preconditions.
 docker exec -i "$container" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres -f - < "$backend/scripts/migration_recovery/disposable_prerequisites.sql" >/dev/null
 node_run() {
-  docker run --rm --network "container:$container" -v "$work/backend:/work" -w /work \
+  docker run --rm --user "$(id -u):$(id -g)" --network "container:$container" -v "$work/backend:/work" -w /work \
     -e npm_config_cache=/work/.npm node:22-bookworm sh -c "$1"
 }
 node_run 'npm install --ignore-scripts --no-audit --no-fund --save-exact >/dev/null'

@@ -23,13 +23,13 @@ for attempt in $(seq 1 40); do
   sleep 1
 done
 docker exec "$container" pg_isready -U postgres -d postgres >/dev/null
-docker run --rm --network "container:$container" -v "$work/node:/work" -w /work node:22-bookworm \
+docker run --rm --user "$(id -u):$(id -g)" --network "container:$container" -v "$work/node:/work" -w /work -e npm_config_cache=/work/.npm node:22-bookworm \
   sh -c 'npm install --ignore-scripts --no-audit --no-fund --save-exact >/dev/null && npm ls drizzle-orm drizzle-kit pg --depth=0'
 psql_run() { docker exec -i "$container" psql -X -v ON_ERROR_STOP=1 -U postgres -d postgres -f -; }
 run_file() { psql_run < "$1"; }
 node_run() {
- docker run --rm --network "container:$container" -v "$work/node:/work" \
-   -v "$migrations:/migrations:ro" -w /work node:22-bookworm \
+ docker run --rm --user "$(id -u):$(id -g)" --network "container:$container" -v "$work/node:/work" \
+   -v "$migrations:/migrations:ro" -w /work -e npm_config_cache=/work/.npm node:22-bookworm \
    node verify_canonical.cjs "$1" /migrations
 }
 seed_markers() {
