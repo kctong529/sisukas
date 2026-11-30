@@ -1,6 +1,12 @@
 # #197 — Increment 9: operator review and Test-first adoption gate
 
-**Status: read-only preflight and review only. No live adoption is authorized.** The previous #197 rehearsals restored scoped backups and adopted canonical history in **disposable** PostgreSQL 17 containers. This runbook prepares evidence for an independently reviewed, separately approved live procedure; it does not contain a command to modify shared Drizzle journal records.
+**Historical procedure (pre-adoption). Supabase Test adoption was executed on 2026-11-30, and the independent postflight passed. Do not rerun the Test adoption procedure. Production remains unmodified and separately gated.** The previous #197 rehearsals restored scoped backups and adopted canonical history in **disposable** PostgreSQL 17 containers. This runbook prepares evidence for an independently reviewed, separately approved live procedure; it does not contain a command to modify shared Drizzle journal records.
+
+## Actual Test outcome (2026-11-30)
+
+The approved one-time Test journal transaction ran from Git commit `7665d40ea03c2553779d09a5209a540aee4a07c4` with `commit_test_adoption.sql` SHA-256 `500d719e440f9026f01eb6c00ed4e4f896999eb88c19e3571bb4a03667239df1`. It committed exactly the two canonical markers (`1795000000000` and `1795000001000`) without replaying application DDL. The built-in postflight and an independent `verify_test_adoption.sql` run both passed. The committing SQL is **single-use** and must not be rerun against the adopted Test journal.
+
+The earlier Test `public` archive was restored and adoption-rehearsed, and the offline evidence review and live rollback-only preview passed. A broader manual Test archive was checksummed and inspected but not fully restored; that limitation was explicitly accepted for the Test-only operation. Application smoke testing and fresh post-adoption schema/security comparison still need to be recorded. The commands below document the original *pre-adoption* workflow, not a new task list for Test.
 
 ## Safety prerequisites
 
@@ -60,7 +66,7 @@ python3 backend/scripts/migration_recovery/review_adoption_evidence.py \
 
 Repeat with `--target production` and the Production archive **for evidence review only**; Production operations remain independently gated under #218. The gate checks hashes, pinned schema and historical journal evidence, archive age/permissions, custom format, scope, and expected table-data coverage. It prints a digest, not data. It **does not open a database** and cannot prove URL identity, fresh live state, live RLS behavior, or a full backup.
 
-## Proposed Test-only change review (not implemented here)
+## Historical Test-only change review (subsequently implemented and executed)
 
 Before implementing any live writer, review a one-time transaction that (a) acquires an exclusive operator lock, (b) repeats the historical-state and canonical checksum checks in the *same* transaction, (c) creates the Drizzle journal in Test and inserts **only** the two already-applied canonical marker hashes/timestamps, and (d) verifies the rows before COMMIT. It must not replay schema DDL, issue `drizzle-kit push`, or use the disposable restore script against a shared database. The approved operation must use a separate human-confirmed target-identity mechanism and distinct least-privilege credentials.
 

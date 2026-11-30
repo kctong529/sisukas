@@ -52,7 +52,7 @@ npm run db:test:docker
 
 ## Test, Production and release status
 
-The canonical history was recovered under #197 because historical generated migration files were missing and Test/Production journals differed. A guarded local migrator does **not** make either shared database ready for automated migration execution. As of this branch snapshot, the shared journal-adoption work remains **unexecuted**. There is intentionally no automatic migration step in the deployment workflows.
+The canonical history was recovered under #197 because historical generated migration files were missing and Test/Production journals differed. A guarded local migrator does **not** make either shared database ready for automated migration execution. On **2026-11-30**, Supabase **Test** adopted the two pinned canonical journal markers in an explicitly authorized, journal-only transaction. Both the automatic and independently rerun read-only postflight checks passed (two markers, 12 public application tables, 41 policies, 11 RLS-enabled tables). **Production has not adopted the recovered history:** its historical journal must be preserved and its provider-identity migration remains gated under #218. Neither shared environment permits automatic migrations; there is intentionally no migration step in deployment workflows.
 
 Read [the operator runbook](scripts/migration_recovery/docs/operations/TEST-FIRST-ADOPTION-RUNBOOK.md) before proposing a one-time migration-history reconciliation; get a separately reviewed, verified target and fresh backup. Production's provider-identity index change remains separately controlled under #218.
 

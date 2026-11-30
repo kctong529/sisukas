@@ -1,6 +1,10 @@
 # #197 — Test journal post-adoption acceptance
 
-**Status: read-only postflight plus disposable integration test. This increment does not authorize or execute live Test adoption.** Production is excluded entirely and `0001_provider_identity` remains tied to #218.
+**Status (2026-11-30): live Test adoption completed. The automatic and independent read-only postflight both passed. Application smoke and fresh schema/security evidence remain pending.** Production is excluded entirely and `0001_provider_identity` remains tied to #218.
+
+## Recorded Test acceptance result
+
+The 2026-11-30 Test journal contains exactly two rows with timestamps `1795000000000` and `1795000001000`, matching the pinned baseline and provider-identity hashes. `verify_test_adoption.sql` passed independently after the committed transaction, confirming 12 application tables, 41 RLS policies and 11 RLS-enabled tables. This is **structural verification**, not proof of end-to-end application behavior or a full database restore.
 
 ## Why a separate postflight
 

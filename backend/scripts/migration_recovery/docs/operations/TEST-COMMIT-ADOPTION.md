@@ -1,6 +1,14 @@
 # #197 — One-time Test journal adoption (review candidate)
 
-**Status: implementation for review and disposable testing. NOT authorization to execute on shared Test. Production is expressly out of scope.** The script `commit_test_adoption.sql` *does commit* journal changes, unlike the rollback-only preview. Do not copy it into an automatic migration pipeline or use the normal `db:migrate` command against Supabase.
+**Status (2026-11-30): Test-only journal adoption completed and independently verified. Do not rerun this one-time script against Test. Production remains out of scope.** The script `commit_test_adoption.sql` *does commit* journal changes, unlike the rollback-only preview. Do not copy it into an automatic migration pipeline or use the normal `db:migrate` command against Supabase.
+
+## Executed change record
+
+- **Repository commit:** `7665d40ea03c2553779d09a5209a540aee4a07c4`.
+- **Reviewed SQL SHA-256:** `500d719e440f9026f01eb6c00ed4e4f896999eb88c19e3571bb4a03667239df1`.
+- **Result:** `COMMIT` succeeded; exactly two pinned canonical journal rows created; independent postflight passed (12 tables, 41 policies, 11 RLS tables). No application migration DDL was replayed.
+- **Backup exception:** Scoped archive restored and rehearsed; broader manual archive checksum and TOC verified but full recovery not restore-tested. Exception explicitly accepted for the Test change.
+- **Outstanding:** Record post-commit application smoke and post-adoption schema/security comparisons. Production remains unchanged and #218 independently gated.
 
 ## What the SQL changes
 
@@ -17,7 +25,7 @@ bash backend/scripts/migration_recovery/test_disposable_test_commit.sh
 
 The Docker integration test operates with a disposable PostgreSQL 17 container without persistent volumes or host port exposure. It runs the actual committing SQL **only there**, rejects wrong approval and database identity, verifies postflight and public-data fingerprints, and rejects a second adoption attempt.
 
-## Shared Test approval gate (not an execution instruction)
+## Historical shared Test approval gate (already completed; not an execution instruction)
 
 Before any shared Test write, require all of the following reviewed together:
 

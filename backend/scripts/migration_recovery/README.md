@@ -14,10 +14,16 @@
 
 The schema (`src/db/schema.ts`) and canonical migrations (`drizzle/migrations/`) are the normal contributor-facing files. `db:push` and `db:studio` are disabled. Normal scripts **cannot** migrate shared Test or Production databases. The persistent local Compose workflow is documented in [LOCAL-DATABASE.md](../../LOCAL-DATABASE.md).
 
+## Current shared-database state (2026-11-30)
+
+- **Test:** Canonical history successfully adopted by one approved journal-only transaction on 2026-11-30. Independent `verify_test_adoption.sql` postflight passed; application-level post-adoption smoke and fresh schema/grant comparisons are still to be recorded. Never rerun `commit_test_adoption.sql`: it is a one-time transaction whose preconditions no longer hold.
+- **Production:** Historical `0000` journal remains unchanged. The canonical baseline adoption is **not performed**; provider-identity migration `0001` remains pending under #218. Do not execute the normal Drizzle migrator against Production.
+- **Recovery limitation:** Test's scoped `public` archive was successfully restored and adoption-rehearsed. A broader Test `pg_dump` was made on 2026-11-30, verified readable with SHA-256, but **not fully restore-tested**. This limitation was explicitly accepted for the Test-only change and should not be represented as full Supabase disaster-recovery readiness. Backup artifacts remain private and outside Git.
+
 ## One-time #197 recovery (not normal development)
 
 - [Recovery operations overview](docs/operations/TEST-FIRST-ADOPTION-RUNBOOK.md)
-- [Test-only commit candidate](docs/operations/TEST-COMMIT-ADOPTION.md) — **not authorized for shared Test**
+- [Test-only commit candidate](docs/operations/TEST-COMMIT-ADOPTION.md) — **completed on Test; do not rerun**
 - [Post-adoption verifier](docs/operations/TEST-POST-ADOPTION.md)
 - [Restore rehearsal](docs/operations/RESTORE-REHEARSAL.md) and [restored adoption rehearsal](docs/operations/RESTORED-ADOPTION.md)
 - [Supabase security verification](docs/operations/SUPABASE-SECURITY.md)
