@@ -79,40 +79,20 @@ jobs:
       # Always deploy with no traffic. A human must approve promotion after
       # the tagged preview passes TLS, auth and application checks.
       - name: Deploy zero-traffic preview
-        id: deploy
-        uses: google-github-actions/deploy-cloudrun@v2
-        with:
-          service: ${{ inputs.backend_cloud_run_service }}
-          region: ${{ inputs.region }}
-          project_id: ${{ inputs.gcp_project_id }}
-          source: './backend/'
-          allow-unauthenticated: true
-          no_traffic: true
-          tag: ci-preview
-          env_vars_update_strategy: merge
-          secrets_update_strategy: merge
-          env_vars: |
-            ENVIRONMENT=${{ inputs.environment }}
-            SERVICE_NAME=sisukas-backend
-            APP_VERSION=${{ env.APP_VERSION }}
-            GIT_COMMIT_SHA=${{ github.sha }}
-            BUILD_TIME_ISO=${{ env.BUILD_TIME_ISO }}
-            FRONTEND_URL=${{ inputs.frontend_url }}
-            BACKEND_URL=${{ inputs.backend_url }}
-            BETTER_AUTH_URL=${{ inputs.frontend_url }}
-            SISU_WRAPPER_BASE_URL=${{ inputs.sisu_wrapper_url }}
-            CORS_ORIGINS="${{ inputs.cors_origins }}"
-            GOOGLE_OAUTH_ENABLED=${{ inputs.google_oauth_enabled }}
-            GOOGLE_CLIENT_ID=${{ secrets.GOOGLE_CLIENT_ID }}
-            ADMIN_USERNAME=${{ secrets.ADMIN_USERNAME }}
-            SISUKAS_DB_TLS_CA_FILE=/etc/sisukas/certs/supabase-root.crt
-          secrets: |
-            DATABASE_URL=sisukas-test-database-url:1
-            BETTER_AUTH_SECRET=sisukas-test-better-auth-secret:1
-            RESEND_API_KEY=sisukas-test-resend-api-key:1
-            GOOGLE_CLIENT_SECRET=sisukas-test-google-client-secret:1
-            ADMIN_PASSWORD=sisukas-test-admin-password:1
-            /etc/sisukas/certs/supabase-root.crt=sisukas-supabase-root-ca:1
+        env:
+          GCP_PROJECT: ${{ inputs.gcp_project_id }}
+          GCP_REGION: ${{ inputs.region }}
+          GCP_SERVICE: ${{ inputs.backend_cloud_run_service }}
+          DEPLOY_ENV: ${{ inputs.environment }}
+          FRONTEND_URL: ${{ inputs.frontend_url }}
+          BACKEND_URL: ${{ inputs.backend_url }}
+          SISU_WRAPPER_BASE_URL: ${{ inputs.sisu_wrapper_url }}
+          CORS_ORIGINS: ${{ inputs.cors_origins }}
+          GOOGLE_OAUTH_ENABLED: ${{ inputs.google_oauth_enabled }}
+          ADMIN_USERNAME: ${{ secrets.ADMIN_USERNAME }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GIT_COMMIT_SHA: ${{ github.sha }}
+        run: bash backend/scripts/deployment/deploy_cloud_run_preview.sh
 
       - name: Validate tagged preview and database health (no promotion)
         env:
@@ -168,43 +148,19 @@ jobs:
       # Always deploy with no traffic. A human must approve promotion after
       # the tagged preview passes TLS, auth and application checks.
       - name: Deploy zero-traffic preview
-        id: deploy
-        uses: google-github-actions/deploy-cloudrun@v2
-        with:
-          service: ${{ inputs.backend_cloud_run_service }}
-          region: ${{ inputs.region }}
-          project_id: ${{ inputs.gcp_project_id }}
-          source: './backend/'
-          allow-unauthenticated: true
-          no_traffic: true
-          tag: ci-preview
-          env_vars_update_strategy: merge
-          secrets_update_strategy: merge
-          # Production still has these three as plain env entries; convert them
-          # atomically to Secret Manager refs in the new zero-traffic revision.
-          flags: '--min-instances=1 --remove-env-vars=DATABASE_URL,BETTER_AUTH_SECRET,ADMIN_PASSWORD'
-          env_vars: |
-            ENVIRONMENT=${{ inputs.environment }}
-            SERVICE_NAME=sisukas-backend
-            APP_VERSION=${{ env.APP_VERSION }}
-            GIT_COMMIT_SHA=${{ github.sha }}
-            BUILD_TIME_ISO=${{ env.BUILD_TIME_ISO }}
-            FRONTEND_URL=${{ inputs.frontend_url }}
-            BACKEND_URL=${{ inputs.backend_url }}
-            BETTER_AUTH_URL=${{ inputs.frontend_url }}
-            SISU_WRAPPER_BASE_URL=${{ inputs.sisu_wrapper_url }}
-            CORS_ORIGINS="${{ inputs.cors_origins }}"
-            GOOGLE_OAUTH_ENABLED=${{ inputs.google_oauth_enabled }}
-            ADMIN_USERNAME=${{ secrets.ADMIN_USERNAME }}
-            SISUKAS_DB_TLS_CA_FILE=/etc/sisukas/certs/supabase-root.crt
-          # Requires provisioning the remaining Production secrets before merge;
-          # a missing secret must stop the preview instead of falling back to plain env.
-          secrets: |
-            DATABASE_URL=sisukas-prod-database-url:2
-            BETTER_AUTH_SECRET=sisukas-prod-better-auth-secret:2
-            RESEND_API_KEY=sisukas-prod-resend-api-key:1
-            ADMIN_PASSWORD=sisukas-prod-admin-password:2
-            /etc/sisukas/certs/supabase-root.crt=sisukas-supabase-root-ca:1
+        env:
+          GCP_PROJECT: ${{ inputs.gcp_project_id }}
+          GCP_REGION: ${{ inputs.region }}
+          GCP_SERVICE: ${{ inputs.backend_cloud_run_service }}
+          DEPLOY_ENV: ${{ inputs.environment }}
+          FRONTEND_URL: ${{ inputs.frontend_url }}
+          BACKEND_URL: ${{ inputs.backend_url }}
+          SISU_WRAPPER_BASE_URL: ${{ inputs.sisu_wrapper_url }}
+          CORS_ORIGINS: ${{ inputs.cors_origins }}
+          GOOGLE_OAUTH_ENABLED: ${{ inputs.google_oauth_enabled }}
+          ADMIN_USERNAME: ${{ secrets.ADMIN_USERNAME }}
+          GIT_COMMIT_SHA: ${{ github.sha }}
+        run: bash backend/scripts/deployment/deploy_cloud_run_preview.sh
 
       - name: Validate tagged preview and database health (no promotion)
         env:
