@@ -3,6 +3,7 @@
 # Cloud Run's --update-env-vars normally splits on commas. CORS_ORIGINS is
 # comma-separated, so use a non-comma delimiter for the entire argument.
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/../../../.github/scripts/cloud_run_env.sh"
 
 required=(GCP_PROJECT GCP_REGION GCP_SERVICE DEPLOY_ENV APP_VERSION
   GIT_COMMIT_SHA BUILD_TIME_ISO FRONTEND_URL BACKEND_URL
@@ -18,22 +19,6 @@ case "$DEPLOY_ENV" in
   test|production) ;;
   *) echo "Unsupported backend environment: $DEPLOY_ENV" >&2; exit 1 ;;
 esac
-
-# A literal pipe in any value would break our gcloud delimiter convention.
-# Fail rather than deploying an incorrectly parsed environment.
-values=("$DEPLOY_ENV" "$APP_VERSION" "$GIT_COMMIT_SHA" "$BUILD_TIME_ISO"
-  "$FRONTEND_URL" "$BACKEND_URL" "$SISU_WRAPPER_BASE_URL"
-  "$CORS_ORIGINS" "$GOOGLE_OAUTH_ENABLED" "$ADMIN_USERNAME")
-if [[ "$DEPLOY_ENV" == test ]]; then
-  : "${GOOGLE_CLIENT_ID:?Missing GOOGLE_CLIENT_ID}"
-  values+=("$GOOGLE_CLIENT_ID")
-fi
-for value in "${values[@]}"; do
-  if [[ "$value" == *'|'* || "$value" == *$'\n'* ]]; then
-    echo 'Deployment value contains unsupported delimiter or newline' >&2
-    exit 1
-  fi
-done
 
 # Use one --update-env-vars flag; passing it twice can overwrite earlier keys.
 env_pairs=(
@@ -71,10 +56,8 @@ else
 fi
 secret_pairs+=('/etc/sisukas/certs/supabase-root.crt=sisukas-supabase-root-ca:1')
 
-printf -v env_joined '%s|' "${env_pairs[@]}"
-printf -v secret_joined '%s|' "${secret_pairs[@]}"
-env_arg="^|^${env_joined%|}"
-secret_arg="^|^${secret_joined%|}"
+env_arg="$(cloud_run_env_arg "${env_pairs[@]}")"
+secret_arg="$(cloud_run_env_arg "${secret_pairs[@]}")"
 
 args=(
   run deploy "$GCP_SERVICE"

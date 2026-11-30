@@ -47,27 +47,19 @@ jobs:
           workload_identity_provider: 'projects/969370446235/locations/global/workloadIdentityPools/github/providers/my-repo'
           service_account: 'github-actions-deployer@sisukas-fastapi.iam.gserviceaccount.com'
 
-      - id: deploy
-        name: Deploy to Cloud Run
-        uses: google-github-actions/deploy-cloudrun@v2
-        with:
-          service: ${{ inputs.filters_api_cloud_run_service }}
-          region: ${{ inputs.region }}
-          source: ./filters-api/
-          project_id: ${{ inputs.gcp_project_id }}
-          allow-unauthenticated: true
-          env_vars: |
-            ENVIRONMENT=${{ inputs.environment }}
-            SERVICE_NAME=sisukas-filters-api
-            GIT_COMMIT_SHA=${{ github.sha }}
-            BUILD_TIME_ISO=${{ env.BUILD_TIME_ISO }}
-            GCS_BUCKET_NAME=${{ inputs.gcs_bucket_name }}
-            CORS_ORIGINS=${{ inputs.cors_origins }}
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v2
 
-      - name: Check Deployment Health
-        run: |
-          sleep 10
-          curl -f "${{ steps.deploy.outputs.url }}/health" || exit 1
-
-      - name: Show output
-        run: echo "${{ steps.deploy.outputs.url }}"
+      - name: Deploy and check health
+        env:
+          GCP_PROJECT: ${{ inputs.gcp_project_id }}
+          GCP_REGION: ${{ inputs.region }}
+          DEPLOY_ENV: ${{ inputs.environment }}
+          CORS_ORIGINS: ${{ inputs.cors_origins }}
+          GIT_COMMIT_SHA: ${{ github.sha }}
+          BUILD_TIME_ISO: ${{ env.BUILD_TIME_ISO }}
+          GCP_SERVICE: ${{ inputs.filters_api_cloud_run_service }}
+          SOURCE_DIR: ./filters-api/
+          SERVICE_NAME: sisukas-filters-api
+          GCS_BUCKET_NAME: ${{ inputs.gcs_bucket_name }}
+        run: bash .github/scripts/deploy_cloud_run_api.sh
