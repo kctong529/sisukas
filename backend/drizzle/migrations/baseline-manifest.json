@@ -1,0 +1,18 @@
+{
+  "issue": 197,
+  "status": "disposable_validation_only",
+  "baseline_reference_sha256": "e59ea1405d61d5b2c6d99f399fbf4d0cd2bd885737fc67618a60b32dfa8eee63",
+  "original_0006_sha256": "d5b8443ecac05835d1a0e210f09b4d56302c86569d44d8636760f70ffa40712a",
+  "migrations": [
+    {
+      "tag": "0000_sisukas_baseline",
+      "when": 1795000000000,
+      "sha256": "bd37dd5f08278ed6f0b09f5af2b762aac7a297b8b709179ff8820147e393b37b"
+    },
+    {
+      "tag": "0001_provider_identity",
+      "when": 1795000001000,
+      "sha256": "8ff204e53f17239004878589bb57134d9e220a6736ffd51741df8c4d1088cd16"
+    }
+  ]
+}

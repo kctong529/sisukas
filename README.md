@@ -174,3 +174,7 @@ Sisukas is as much about **how students think about schedules** as it is about s
 ## License
 
 This project is released under the MIT License. See the [LICENSE](LICENSE) file for details.
+
+## Backend database migrations
+
+See [backend database development](backend/DATABASE.md) for the canonical schema workflow, safe migration commands, and #197 recovery status.
