@@ -58,7 +58,7 @@ jobs:
             SERVICE_NAME=sisu-wrapper-api
             GIT_COMMIT_SHA=${{ github.sha }}
             BUILD_TIME_ISO=${{ env.BUILD_TIME_ISO }}
-            CORS_ORIGINS="${{ inputs.cors_origins }}"
+            CORS_ORIGINS=${{ inputs.cors_origins }}
             AALTO_COURSE_API_KEY=${{ secrets.AALTO_USER_KEY }}
 
       - name: Check Deployment Health

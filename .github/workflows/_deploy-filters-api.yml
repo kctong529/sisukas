@@ -62,7 +62,7 @@ jobs:
             GIT_COMMIT_SHA=${{ github.sha }}
             BUILD_TIME_ISO=${{ env.BUILD_TIME_ISO }}
             GCS_BUCKET_NAME=${{ inputs.gcs_bucket_name }}
-            CORS_ORIGINS="${{ inputs.cors_origins }}"
+            CORS_ORIGINS=${{ inputs.cors_origins }}
 
       - name: Check Deployment Health
         run: |
