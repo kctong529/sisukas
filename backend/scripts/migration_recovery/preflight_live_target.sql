@@ -8,6 +8,8 @@
   \echo 'Pass -v expected_state=test_post0006 or production_pre0006'
   \quit 2
 \endif
+\echo 'Expected historical state: ' :expected_state
+\conninfo
 BEGIN TRANSACTION READ ONLY;
 SET LOCAL statement_timeout = '15s';
 SET LOCAL lock_timeout = '3s';
