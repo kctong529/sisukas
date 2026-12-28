@@ -46,7 +46,7 @@ setup-certs:
 setup-filters-api:
 	@echo "Setting up filters-api..."
 	cd filters-api && \
-	uv venv --python 3.12 .venv && \
+	uv venv --python 3.13 .venv && \
 	if [ -f requirements.in ]; then \
 		uv pip compile requirements.in --universal --output-file requirements.txt; \
 	fi && \
@@ -57,7 +57,7 @@ setup-filters-api:
 setup-sisu-wrapper:
 	@echo "Setting up sisu-wrapper..."
 	cd sisu-wrapper && \
-	uv venv --python 3.12 .venv && \
+	uv venv --python 3.13 .venv && \
 	if [ -f requirements.in ]; then \
 		uv pip compile requirements.in --universal --output-file requirements.txt; \
 	fi && \

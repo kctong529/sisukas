@@ -65,7 +65,7 @@ The complete filter specification:
 
 ### Prerequisites
 
-- Python 3.12 or higher
+- Python 3.13 or higher
 - [uv](https://docs.astral.sh/uv/) - Fast Python package manager
 - Node.js v18+ (only if running the full Sisukas stack)
 
@@ -87,7 +87,7 @@ Option 2: Standalone Setup
 cd filters-api
 
 # Create virtual environment and install dependencies
-uv venv --python 3.12 .venv
+uv venv --python 3.13 .venv
 source .venv/bin/activate  # On Windows: .venv\Scripts\activate
 uv pip sync requirements.txt
 
@@ -306,7 +306,7 @@ To deploy your own instance:
    - See `.github/workflows/` in the parent repository for reference
 
 **Deployment Architecture:**
-- Runtime: Python 3.12 on Cloud Run
+- Runtime: Python 3.13 on Cloud Run
 - Scaling: Automatic (0 to N instances based on traffic)
 - Storage: Google Cloud Storage for persistent filter data
 
