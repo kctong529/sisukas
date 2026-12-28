@@ -66,7 +66,7 @@ args=(
   --project "$GCP_PROJECT"
   --no-traffic
   --tag ci-preview
-  --update-env-vars "$env_arg"
+  --set-env-vars "$env_arg"
   --update-secrets "$secret_arg"
   --update-labels "managed-by=github-actions,commit-sha=${GIT_COMMIT_SHA,,}"
   --format json

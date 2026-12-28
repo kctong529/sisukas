@@ -48,7 +48,9 @@ else:
             with self.subTest(service=service):
                 result, args = self.run_deploy(service)
                 self.assertEqual(result.returncode, 0, result.stderr)
-                arg = args[args.index('--update-env-vars') + 1]
+                self.assertEqual(args.count('--set-env-vars'), 1)
+                self.assertNotIn('--update-env-vars', args)
+                arg = args[args.index('--set-env-vars') + 1]
                 self.assertTrue(arg.startswith('^|^'))
                 self.assertIn(f'|CORS_ORIGINS={CORS}', arg)
                 self.assertIn('--allow-unauthenticated', args)

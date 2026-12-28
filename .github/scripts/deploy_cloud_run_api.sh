@@ -29,7 +29,7 @@ gcloud run deploy "$GCP_SERVICE" \
   --project "$GCP_PROJECT" \
   --region "$GCP_REGION" \
   --allow-unauthenticated \
-  --update-env-vars "$(cloud_run_env_arg "${env_pairs[@]}")" \
+  --set-env-vars "$(cloud_run_env_arg "${env_pairs[@]}")" \
   --quiet
 
 url="$(gcloud run services describe "$GCP_SERVICE" \
