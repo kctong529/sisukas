@@ -29,7 +29,12 @@ class ProductionBaselineTests(unittest.TestCase):
     def test_docker_harness_cannot_take_remote_url(self):
         src = (ROOT.parents[1] / 'tests' / 'migration_recovery' / 'docker' /
                'test_disposable_production_baseline.sh').read_text()
-        self.assertIn('[[ $# -eq 0 ]]', src)
+        self.assertIn('[[ $# -eq 2', src)
+        self.assertIn('"$dump" == /*', src)
+        self.assertIn('pg_restore --exit-on-error', src)
+        self.assertIn('commit_production_baseline.sql', src)
+        self.assertIn('audit_supabase_security.sql', src)
+        self.assertIn('historical_before', src)
         self.assertIn('docker run -d', src)
         self.assertNotIn('--publish', src)
         self.assertNotIn('-p 5432:5432', src)
