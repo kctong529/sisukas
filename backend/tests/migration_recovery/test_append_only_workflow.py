@@ -79,7 +79,7 @@ for(const bad of [[{stamp:'10',hash:'bad'},{stamp:'20',hash:'bb'}],
         scripts=json.loads((BACKEND/'package.json').read_text())['scripts']
         self.assertIn('remote-test.cjs plan',scripts['db:preflight:test'])
         self.assertIn('remote-test.cjs apply',scripts['db:migrate:test'])
-        self.assertIn('refuse-production',scripts['db:migrate:prod'])
+        self.assertIn('remote-prod.cjs apply',scripts['db:migrate:prod'])
         source=(BACKEND/'scripts/db/remote-test.cjs').read_text()
         for term in ('SISUKAS_TEST_REVIEWED_SQL_SHA256','SISUKAS_TEST_BACKUP_SHA256',
                      'SISUKAS_TEST_MIGRATION_APPROVAL',

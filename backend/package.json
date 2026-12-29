@@ -21,10 +21,10 @@
     "db:migrate:test:dry-run": "node scripts/db/remote-test.cjs plan",
     "db:migrate:test": "node scripts/db/remote-test.cjs apply",
     "db:verify:test": "node scripts/db/remote-test.cjs verify",
-    "db:migrate:prod": "node scripts/db/remote-test.cjs refuse-production",
-    "db:preflight:prod": "node scripts/db/remote-test.cjs refuse-production",
-    "db:migrate:prod:dry-run": "node scripts/db/remote-test.cjs refuse-production",
-    "db:verify:prod": "node scripts/db/remote-test.cjs refuse-production"
+    "db:migrate:prod": "node scripts/db/remote-prod.cjs apply",
+    "db:preflight:prod": "node scripts/db/remote-prod.cjs plan",
+    "db:migrate:prod:dry-run": "node scripts/db/remote-prod.cjs plan",
+    "db:verify:prod": "node scripts/db/remote-prod.cjs verify"
   },
   "dependencies": {
     "better-auth": "1.7.25",
