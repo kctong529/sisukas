@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { URL } = require('node:url');
 const { loadHistory } = require('./migration_history.cjs');
+const { loadRemoteEnv } = require('./load_remote_env.cjs');
 
 const backend = path.resolve(__dirname, '../..');
 const folder = path.join(backend, 'drizzle/migrations');
@@ -54,6 +55,8 @@ async function main() {
   if (mode === 'apply' && (!requestedTag || process.argv.length !== 4)) {
     fail('Supply exactly one reviewed migration tag');
   }
+
+  loadRemoteEnv('test');
 
   const { Pool } = require('pg');
   const { drizzle } = require('drizzle-orm/node-postgres');

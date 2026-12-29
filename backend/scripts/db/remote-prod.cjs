@@ -6,6 +6,7 @@ const path = require('node:path');
 const { URL } = require('node:url');
 const { loadHistory } = require('./migration_history.cjs');
 const { planProduction } = require('./production_history.cjs');
+const { loadRemoteEnv } = require('./load_remote_env.cjs');
 
 const mode = process.argv[2];
 const tag = process.argv[3];
@@ -44,6 +45,8 @@ async function main() {
       (mode === 'apply' && (!tag || process.argv.length !== 4))) {
     fail('Usage: remote-prod.cjs plan|verify|apply <one-reviewed-tag>');
   }
+  loadRemoteEnv('prod');
+
   const history = loadHistory(folder);
   const url = assertTarget(required('PROD_DATABASE_URL'));
   // Credentials and connection must be pinned to Production independently of schema checks.
