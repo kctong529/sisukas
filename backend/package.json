@@ -7,6 +7,7 @@
     "start": "node dist/server.js",
     "db:generate": "node scripts/db/guard_db.cjs generate",
     "db:check": "bash scripts/migration_recovery/check.sh",
+    "db:test:prod-migrator:docker": "bash tests/migration_recovery/docker/test_production_migrator_e2e.sh --disposable-only",
     "db:test:docker": "bash tests/migration_recovery/docker/test_disposable_smoke.sh",
     "db:migrate": "node scripts/db/guard_db.cjs migrate",
     "db:push": "node scripts/db/guard_db.cjs push",

@@ -14,6 +14,22 @@ Use the verified Supabase **Production** project URL (including pooler project r
 
 Run `npm run db:preflight:prod`. It validates exact journal hashes, including the preserved historical marker, and prints pending migrations without applying them. `npm run db:verify:prod` refuses while anything is pending.
 
+## Isolated real-migrator rehearsal (no live credentials)
+
+From `backend/`, with Docker, OpenSSL, and local `node_modules` installed, run:
+
+```bash
+npm run db:test:prod-migrator:docker
+```
+
+This explicitly opt-in test starts PostgreSQL 17 inside a disposable Docker **internal** network, generates an ephemeral CA and TLS server certificate, copies only migration scripts and canonical SQL into an isolated fixture, and uses a deliberately fake project reference and `production.env`. It never reads the operator's real `backend/production.env` or connects to Supabase. It checks read-only planning, authorization refusals, actual `0001` SQL execution through the real `remote-prod.cjs` and Drizzle migrator, read-only verification, independent SQL postflight, and repeated-apply refusal. The backup fingerprint in this disposable-only fixture is synthetic and does **not** validate backup recoverability.
+
+Docker is required and the rehearsal is never invoked by deployments or routine `db:check`. The existing `db:check` suite only verifies the harness contract offline.
+
+## Post-merge Test deployment acceptance
+
+After PR C is merged into `dev`, deploy through the established Test Cloud Run preview/promotion workflow. Confirm application authentication (email sign-in, Google OAuth if enabled, refresh/sign-out), redirect and callback URLs, session persistence, and database connectivity. Specifically verify that removing `BETTER_AUTH_URL` does not change the explicitly configured Better Auth `baseURL`. This is a **post-merge Test acceptance step**, not a pre-merge requirement. No Production deployment or live `0001` application is authorized by PR C.
+
 ## Explicit application — separate #218 approval needed
 
 **Do not run the apply command as part of #238.** For `0001_provider_identity`, separately review #218 acceptance tests, existing-account compatibility, the current SQL SHA-256, and a backup/restore plan. Confirm the change window and project identity independently.
