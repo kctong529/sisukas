@@ -4,13 +4,15 @@ The historical Production journal marker and canonical `0000` were adopted in a 
 
 ## Preflight and planning (read-only)
 
-Use the verified Supabase **Production** project URL (including pooler project ref in username if applicable), and an independently checked TLS CA bundle. Configure these variables privately:
+Use the verified Supabase **Production** project URL (including pooler project ref in username if applicable) on **session-pooler port 5432**, and an independently checked TLS CA certificate (`.crt` is accepted). Copy `backend/production.env.example` to **Git-ignored** `backend/production.env`; the operator automatically loads that file. Set these values there:
 
 - `PROD_DATABASE_URL` — PostgreSQL connection to Production (never Test).
 - `SISUKAS_EXPECTED_PROD_HOST` — exact URL hostname from Supabase Production dashboard.
 - `SISUKAS_EXPECTED_PROD_PROJECT_REF` — independently confirmed Production project reference.
 - `SISUKAS_EXPECTED_PROD_SERVER` — `host(inet_server_addr())` from a read-only Production inspection.
 - `SISUKAS_DB_TLS_CA_FILE` — trusted PostgreSQL CA certificate file.
+
+Keep approval tokens and backup fingerprints out of this file; provide them only during separately approved application. Do not reuse `backend/.env` or Test settings.
 
 Run `npm run db:preflight:prod`. It validates exact journal hashes, including the preserved historical marker, and prints pending migrations without applying them. `npm run db:verify:prod` refuses while anything is pending.
 
