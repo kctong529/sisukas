@@ -7,6 +7,7 @@
     "start": "node dist/server.js",
     "db:generate": "node scripts/db/guard_db.cjs generate",
     "db:check": "bash scripts/migration_recovery/check.sh",
+    "db:test:prod-migrator:docker": "bash tests/migration_recovery/docker/test_production_migrator_e2e.sh --disposable-only",
     "db:test:docker": "bash tests/migration_recovery/docker/test_disposable_smoke.sh",
     "db:migrate": "node scripts/db/guard_db.cjs migrate",
     "db:push": "node scripts/db/guard_db.cjs push",
@@ -18,13 +19,11 @@
     "db:smoke:local": "node scripts/db/smoke-local.cjs",
     "db:generate:custom": "node scripts/db/guard_db.cjs generate-custom",
     "db:preflight:test": "node scripts/db/remote-test.cjs plan",
-    "db:migrate:test:dry-run": "node scripts/db/remote-test.cjs plan",
     "db:migrate:test": "node scripts/db/remote-test.cjs apply",
     "db:verify:test": "node scripts/db/remote-test.cjs verify",
-    "db:migrate:prod": "node scripts/db/remote-test.cjs refuse-production",
-    "db:preflight:prod": "node scripts/db/remote-test.cjs refuse-production",
-    "db:migrate:prod:dry-run": "node scripts/db/remote-test.cjs refuse-production",
-    "db:verify:prod": "node scripts/db/remote-test.cjs refuse-production"
+    "db:migrate:prod": "node scripts/db/remote-prod.cjs apply",
+    "db:preflight:prod": "node scripts/db/remote-prod.cjs plan",
+    "db:verify:prod": "node scripts/db/remote-prod.cjs verify"
   },
   "dependencies": {
     "better-auth": "1.7.25",

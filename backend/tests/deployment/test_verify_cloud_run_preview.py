@@ -60,12 +60,22 @@ class PreviewTests(unittest.TestCase):
     def test_rejects_insecure_tls_or_missing_ca(self):
         service, revision = fixture()
         revision["spec"]["containers"][0]["env"].append({"name": "SISUKAS_DB_TLS_INSECURE", "value": "1"})
-        with self.assertRaisesRegex(ValueError, "Insecure TLS"):
+        with self.assertRaisesRegex(ValueError, "Retired TLS"):
             preview.verify_config(service, revision, "test", "https://example.test,https://other.test")
         revision["spec"]["containers"][0]["env"].pop()
         revision["spec"]["volumes"] = []
         with self.assertRaisesRegex(ValueError, "CA secret"):
             preview.verify_config(service, revision, "test", "https://example.test,https://other.test")
+
+    def test_rejects_retired_auth_url(self):
+        service, revision = fixture()
+        revision["spec"]["containers"][0]["env"].append({"name": "BETTER_AUTH_URL", "value": "https://example.test"})
+        with self.assertRaisesRegex(ValueError, "Retired BETTER_AUTH_URL"):
+            preview.verify_config(service, revision, "test", "https://example.test,https://other.test")
+
+    def test_backend_deployment_does_not_set_retired_auth_url(self):
+        script = SCRIPT.parent / "deploy_cloud_run_preview.sh"
+        self.assertNotIn("BETTER_AUTH_URL", script.read_text())
 
     def test_rejects_broken_cors(self):
         service, revision = fixture()
@@ -76,9 +86,12 @@ class PreviewTests(unittest.TestCase):
         workflow = (SCRIPT.parents[3] / ".github" / "workflows" / "_deploy-backend.yml").read_text()
         for name in ("DATABASE_URL", "BETTER_AUTH_SECRET", "RESEND_API_KEY", "GOOGLE_CLIENT_SECRET", "ADMIN_PASSWORD"):
             self.assertNotIn(f"{name}=${{{{ secrets.", workflow)
-        self.assertIn("no_traffic: true", workflow)
-        self.assertIn("--remove-env-vars=DATABASE_URL,BETTER_AUTH_SECRET,ADMIN_PASSWORD", workflow)
-        self.assertIn("secrets_update_strategy: merge", workflow)
+        deploy_script = SCRIPT.parent / "deploy_cloud_run_preview.sh"
+        script = deploy_script.read_text()
+        self.assertIn("--no-traffic", script)
+        self.assertIn("--remove-env-vars=DATABASE_URL,BETTER_AUTH_SECRET,ADMIN_PASSWORD", script)
+        self.assertIn("--update-secrets", script)
+        self.assertIn("deploy_cloud_run_preview.sh", workflow)
 
     def test_detects_legacy_rogue_env(self):
         service, revision = fixture()
