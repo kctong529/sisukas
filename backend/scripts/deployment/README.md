@@ -15,7 +15,7 @@ Drizzle journal reconciliation in #197. It never runs database migrations.
   disabled there; if enabled later, provision and add a separate Production secret.
 - Both environments mount the `sisukas-supabase-root-ca` certificate file and set
   `SISUKAS_DB_TLS_CA_FILE`. Strict TLS must pass in **each** environment before
-  promotion. `SISUKAS_DB_TLS_INSECURE=1` is prohibited.
+  promotion. The retired `SISUKAS_DB_TLS_INSECURE` setting is rejected entirely.
 - `CORS_ORIGINS` is passed as one quoted value. The backend preview verifier
   checks the exact comma-separated string. The workflow does not delete legacy
   malformed URL-named environment entries, since removing them should be a

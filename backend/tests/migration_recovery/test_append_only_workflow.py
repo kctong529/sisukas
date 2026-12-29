@@ -78,6 +78,7 @@ for(const bad of [[{stamp:'10',hash:'bad'},{stamp:'20',hash:'bb'}],
     def test_operator_contract_not_prod_automation(self):
         scripts=json.loads((BACKEND/'package.json').read_text())['scripts']
         self.assertIn('remote-test.cjs plan',scripts['db:preflight:test'])
+        self.assertNotIn('refuse-production', (BACKEND/'scripts/db/remote-test.cjs').read_text())
         self.assertIn('remote-test.cjs apply',scripts['db:migrate:test'])
         self.assertIn('remote-prod.cjs apply',scripts['db:migrate:prod'])
         source=(BACKEND/'scripts/db/remote-test.cjs').read_text()

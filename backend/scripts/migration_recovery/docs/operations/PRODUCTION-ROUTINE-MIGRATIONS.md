@@ -12,7 +12,7 @@ Use the verified Supabase **Production** project URL (including pooler project r
 - `SISUKAS_EXPECTED_PROD_SERVER` — `host(inet_server_addr())` from a read-only Production inspection.
 - `SISUKAS_DB_TLS_CA_FILE` — trusted PostgreSQL CA certificate file.
 
-Run `npm run db:preflight:prod` (or `npm run db:migrate:prod:dry-run`). It validates exact journal hashes, including the preserved historical marker, and prints pending migrations without applying them. `npm run db:verify:prod` refuses while anything is pending.
+Run `npm run db:preflight:prod`. It validates exact journal hashes, including the preserved historical marker, and prints pending migrations without applying them. `npm run db:verify:prod` refuses while anything is pending.
 
 ## Explicit application — separate #218 approval needed
 

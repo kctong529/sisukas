@@ -43,11 +43,6 @@ function plan(history, existing) {
 }
 
 async function main() {
-  // Production has a separate historical journal and a pending #218 change;
-  // this command must not be generalized into a Production migrator.
-  if (mode === 'refuse-production') {
-    fail('Production history is not reconciled; #218 and baseline adoption require independent authorization');
-  }
   if (!['plan', 'verify', 'apply'].includes(mode)) {
     fail('Supported modes: plan, verify, apply');
   }
@@ -92,7 +87,7 @@ async function main() {
   if (!expectedServer || expectedServer.includes('/')) {
     fail('Expected server must be host(inet_server_addr()), without CIDR suffix');
   }
-  if (process.env.SISUKAS_DB_TLS_INSECURE === '1') fail('Insecure TLS is prohibited');
+  if (process.env.SISUKAS_DB_TLS_INSECURE !== undefined) fail('Removed TLS override is prohibited');
   if (['disable'].includes(u.searchParams.get('sslmode')?.toLowerCase())) {
     fail('TLS may not be disabled');
   }

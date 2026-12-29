@@ -28,8 +28,10 @@ describe('runtime PostgreSQL TLS configuration', () => {
   it('rejects URL TLS options that could override the trusted TLS configuration', () => {
     expect(() => databasePoolConfig({ DATABASE_URL: `${remoteUrl}&sslrootcert=/tmp/ca.pem` })).toThrow(/SISUKAS_DB_TLS_CA_FILE/);
   });
-  it('rejects malformed compatibility settings', () => {
-    expect(() => databasePoolConfig({ DATABASE_URL: remoteUrl, SISUKAS_DB_TLS_INSECURE: 'yes' })).toThrow(/0 or 1/);
-    expect(() => databasePoolConfig({ DATABASE_URL: localUrl, SISUKAS_DB_TLS_INSECURE: '1' })).toThrow(/loopback/);
+  it('rejects any retired insecure TLS setting, even 0', () => {
+    for (const value of ['0', '1', 'yes']) {
+      expect(() => databasePoolConfig({ DATABASE_URL: remoteUrl, SISUKAS_DB_TLS_INSECURE: value }))
+        .toThrow(/has been removed/);
+    }
   });
 });

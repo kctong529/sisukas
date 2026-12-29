@@ -18,12 +18,10 @@
     "db:smoke:local": "node scripts/db/smoke-local.cjs",
     "db:generate:custom": "node scripts/db/guard_db.cjs generate-custom",
     "db:preflight:test": "node scripts/db/remote-test.cjs plan",
-    "db:migrate:test:dry-run": "node scripts/db/remote-test.cjs plan",
     "db:migrate:test": "node scripts/db/remote-test.cjs apply",
     "db:verify:test": "node scripts/db/remote-test.cjs verify",
     "db:migrate:prod": "node scripts/db/remote-prod.cjs apply",
     "db:preflight:prod": "node scripts/db/remote-prod.cjs plan",
-    "db:migrate:prod:dry-run": "node scripts/db/remote-prod.cjs plan",
     "db:verify:prod": "node scripts/db/remote-prod.cjs verify"
   },
   "dependencies": {

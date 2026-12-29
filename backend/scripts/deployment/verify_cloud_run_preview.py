@@ -44,7 +44,8 @@ def verify_config(service, revision, runtime, cors):
     env = {e["name"]: e for e in container.get("env", [])}
     require(env.get("ENVIRONMENT", {}).get("value") == runtime, "Unexpected runtime environment")
     require(env.get("SISUKAS_DB_TLS_CA_FILE", {}).get("value") == CA_PATH, "Missing CA path")
-    require("SISUKAS_DB_TLS_INSECURE" not in env or env["SISUKAS_DB_TLS_INSECURE"].get("value") not in ("1", "true"), "Insecure TLS enabled")
+    require("SISUKAS_DB_TLS_INSECURE" not in env, "Retired TLS override present")
+    require("BETTER_AUTH_URL" not in env, "Retired BETTER_AUTH_URL present")
     require(env.get("CORS_ORIGINS", {}).get("value") == cors, "CORS_ORIGINS was split or changed")
     secrets = TEST_SECRETS if runtime == "test" else PROD_SECRETS
     for name, secret in secrets.items():

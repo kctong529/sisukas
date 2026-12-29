@@ -29,7 +29,7 @@ function assertTarget(url) {
       u.pathname !== '/postgres' || (u.port && u.port !== '5432')) {
     fail('Production URL, host and project ref must match the independently verified target');
   }
-  if (process.env.SISUKAS_DB_TLS_INSECURE === '1' ||
+  if (process.env.SISUKAS_DB_TLS_INSECURE !== undefined ||
       u.searchParams.get('sslmode')?.toLowerCase() === 'disable' ||
       ['sslrootcert','sslkey','sslcert'].some(x => u.searchParams.has(x))) {
     fail('TLS bypass or URL-supplied certificate options prohibited');

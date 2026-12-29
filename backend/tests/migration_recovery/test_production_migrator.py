@@ -4,15 +4,18 @@ from pathlib import Path
 import subprocess
 import shutil
 import unittest
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 
 class ProductionMigratorTests(unittest.TestCase):
     def test_scripts_are_explicit_and_not_in_ci(self):
         scripts = json.loads((ROOT/'package.json').read_text())['scripts']
-        for key, mode in [('db:preflight:prod','plan'), ('db:migrate:prod:dry-run','plan'),
+        for key, mode in [('db:preflight:prod','plan'),
                           ('db:migrate:prod','apply'), ('db:verify:prod','verify')]:
             self.assertEqual(scripts[key], f'node scripts/db/remote-prod.cjs {mode}')
+        self.assertNotIn('db:migrate:prod:dry-run', scripts)
+        self.assertNotIn('db:migrate:test:dry-run', scripts)
         cli=(ROOT/'scripts/db/remote-prod.cjs').read_text()
         for token in ('PROD_DATABASE_URL','SISUKAS_EXPECTED_PROD_PROJECT_REF',
                       'SISUKAS_EXPECTED_PROD_HOST','SISUKAS_EXPECTED_PROD_SERVER',
@@ -40,9 +43,34 @@ for(const rows of [prefix.slice(0,1),[{id:1,stamp:LEGACY.stamp,hash:'bad'},prefi
         self.assertEqual(result.returncode,0,result.stderr)
 
     def test_without_credentials_every_mode_refuses(self):
-        for mode in ('plan','verify','apply'):
-            cmd=['node',str(ROOT/'scripts/db/remote-prod.cjs'),mode]
-            if mode=='apply': cmd+=['0001_provider_identity']
-            result=subprocess.run(cmd,env={'PATH':str(Path(shutil.which('node')).parent)},capture_output=True,text=True)
-            self.assertNotEqual(result.returncode,0)
-            self.assertIn('REFUSED',result.stderr)
+        with tempfile.TemporaryDirectory() as directory:
+            preload = Path(directory) / "hide-config.cjs"
+            preload.write_text("""
+    const fs = require('node:fs');
+    const original = fs.readFileSync;
+    fs.readFileSync = function(file, ...args) {
+    if (String(file).endsWith('/production.env')) {
+        throw new Error('REFUSED: Production configuration unavailable');
+    }
+    return original.call(this, file, ...args);
+    };
+    """)
+
+            for mode in ("plan", "verify", "apply"):
+                cmd = [
+                    "node", "--require", str(preload),
+                    str(ROOT / "scripts/db/remote-prod.cjs"),
+                    mode,
+                ]
+                if mode == "apply":
+                    cmd.append("0001_provider_identity")
+
+                result = subprocess.run(
+                    cmd,
+                    env={"PATH": str(Path(shutil.which("node")).parent)},
+                    capture_output=True,
+                    text=True,
+                )
+
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("REFUSED", result.stderr)

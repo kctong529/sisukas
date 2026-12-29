@@ -21,7 +21,9 @@ class LocalDatabaseWorkflowTests(unittest.TestCase):
         source = (ROOT / 'backend/src/config/databaseConnection.ts').read_text()
         self.assertIn("'127.0.0.1'", source)
         self.assertIn('const ssl = local ? false', source)
-        self.assertIn('rejectUnauthorized: !insecure', source)
+        self.assertIn('rejectUnauthorized: true', source)
+        self.assertIn('const ssl = local ? false', source)
+        self.assertIn('SISUKAS_DB_TLS_INSECURE has been removed', source)
 
     def test_npm_and_local_instructions(self):
         pkg = json.loads((ROOT / 'backend/package.json').read_text())

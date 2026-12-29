@@ -29,27 +29,16 @@ export function databasePoolConfig(env: NodeJS.ProcessEnv = process.env): PoolCo
   const safeUrl = parsed ? new URL(parsed.toString()) : null;
   safeUrl?.searchParams.delete('sslmode');
 
-  const insecure = env.SISUKAS_DB_TLS_INSECURE === '1';
-  if (env.SISUKAS_DB_TLS_INSECURE && !['0', '1'].includes(env.SISUKAS_DB_TLS_INSECURE)) {
-    throw new Error('SISUKAS_DB_TLS_INSECURE must be 0 or 1');
-  }
-  if (insecure && local) {
-    throw new Error('SISUKAS_DB_TLS_INSECURE is not supported for loopback PostgreSQL');
+  // Reject even legacy "0": the retired switch must not silently linger.
+  if (env.SISUKAS_DB_TLS_INSECURE !== undefined) {
+    throw new Error('SISUKAS_DB_TLS_INSECURE has been removed; use verified TLS');
   }
   const caFile = env.SISUKAS_DB_TLS_CA_FILE;
   if (caFile && local) {
     throw new Error('SISUKAS_DB_TLS_CA_FILE is only for remote PostgreSQL');
   }
-  if (caFile && insecure) {
-    throw new Error('Choose a trusted CA file OR the explicit insecure compatibility override');
-  }
-  if (insecure) {
-    // Temporary, explicit compatibility switch only: never enable by default.
-    process.emitWarning('PostgreSQL certificate verification is DISABLED (SISUKAS_DB_TLS_INSECURE=1)');
-  }
-
   const ssl = local ? false : {
-    rejectUnauthorized: !insecure,
+    rejectUnauthorized: true,
     ...(caFile ? { ca: readFileSync(caFile, 'utf8') } : {}),
   };
 

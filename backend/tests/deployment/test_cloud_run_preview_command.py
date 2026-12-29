@@ -42,10 +42,11 @@ with open(os.environ['GCLOUD_CAPTURE_PATH'], 'w') as f:
     def test_test_preview_preserves_comma_separated_cors(self):
         result, args = self.run_deploy()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(args.count('--update-env-vars'), 1)
-        env_arg = args[args.index('--update-env-vars') + 1]
+        self.assertEqual(args.count('--set-env-vars'), 1)
+        env_arg = args[args.index('--set-env-vars') + 1]
         self.assertTrue(env_arg.startswith('^|^'))
         self.assertIn(f'|CORS_ORIGINS={CORS}|', env_arg)
+        self.assertNotIn('BETTER_AUTH_URL=', env_arg)
         self.assertIn('--no-traffic', args)
         self.assertEqual(args[args.index('--tag')+1], 'ci-preview')
         secret_arg = args[args.index('--update-secrets') + 1]
